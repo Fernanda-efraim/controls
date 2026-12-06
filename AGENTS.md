@@ -49,9 +49,15 @@ controls/
 ├── assets/
 │   ├── css/estilo.css
 │   └── js/dashboard.js
+├── design/
+│   └── telas/                # imagens de referência do DESIGN.md (não usadas pelo app)
 ├── sql/
 │   ├── schema.sql
 │   └── seed.sql              # 2 usuários de teste + matérias (opcional)
+├── AGENTS.md
+├── PLANO.md
+├── NAVEGACAO.md
+├── DESIGN.md
 ├── .gitignore
 └── README.md
 ```
