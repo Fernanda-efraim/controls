@@ -1,0 +1,150 @@
+
+> `acertou` é booleano (1 = acertou, 0 = errou). Cada matéria pertence a um usuário.
+
+---
+
+## 4. Regras de negócio
+
+### 4.1 Autenticação
+- **RN01** — Cadastro exige nome, email e senha.
+- **RN02** — Email é único.
+- **RN03** — Senha mínima de 6 caracteres (validada em JS e PHP).
+- **RN04** — Senha com hash (`password_hash`).
+- **RN05** — Login cria sessão; sem sessão, redireciona ao login.
+- **RN06** — Toda consulta filtra por `usuario_id` da sessão.
+- **RN07** — Logout destrói a sessão.
+
+### 4.2 Matérias
+- **RN08** — O aluno pode criar matérias com nome (ex.: Matemática, Biologia, Redação).
+- **RN09** — Não pode haver duas matérias com o mesmo nome para o mesmo aluno.
+- **RN10** — O aluno só vê e exclui suas próprias matérias.
+- **RN11** — Ao excluir uma matéria com questões vinculadas, o sistema pede confirmação e exclui as questões em cascata.
+
+### 4.3 Registro de questão
+- **RN12** — Cada registro tem matéria, assunto, resultado e data.
+- **RN13** — A matéria deve ser uma das cadastradas pelo aluno.
+- **RN14** — O assunto é texto livre.
+- **RN15** — O resultado é obrigatório (acertou/errou).
+- **RN16** — O formulário não envia com campos vazios (validação em JS e PHP).
+
+### 4.4 Listagem e filtros
+- **RN17** — A lista mostra matéria, assunto, resultado e data.
+- **RN18** — O aluno pode filtrar por matéria.
+- **RN19** — O aluno pode ordenar por data (mais recente/mais antiga).
+- **RN20** — O aluno pode filtrar por período: últimos 7 dias, mês atual ou todo o período.
+- **RN21** — O filtro por período é aplicado via JavaScript (`fetch`) sem recarregar a página.
+
+### 4.5 Estatísticas
+- **RN22** — Total de acertos = registros com `acertou = 1`.
+- **RN23** — Total de erros = registros com `acertou = 0`.
+- **RN24** — Percentual de acerto = (acertos ÷ total) × 100.
+- **RN25** — Estatísticas calculadas no geral, por matéria e por assunto.
+- **RN26** — Estatísticas respeitam o filtro por período ativo.
+- **RN27** — Ao excluir um registro, as estatísticas são atualizadas sem recarregar (JS + `fetch`).
+
+### 4.6 Exclusão
+- **RN28** — Antes de excluir, o JS pede confirmação.
+- **RN29** — A exclusão é feita via `fetch` e a linha some sem recarregar.
+- **RN30** — O aluno não exclui registro de outro usuário.
+
+### 4.7 Gerais
+- **RN31** — Dados persistem exclusivamente no MySQL.
+- **RN32** — Sistema responsivo (celular e computador).
+- **RN33** — Sem internet, o sistema não funciona.
+
+---
+
+## 5. Critérios de aceitação
+
+### F1 — Login e cadastro
+- [ ] Consigo me cadastrar com nome, email e senha.
+- [ ] O sistema recusa email já cadastrado.
+- [ ] O sistema recusa senha com menos de 6 caracteres (JS e PHP).
+- [ ] Consigo fazer login com email + senha corretos.
+- [ ] Com senha errada, vejo mensagem de erro.
+- [ ] Ao sair, volto ao login.
+- [ ] Dois usuários veem apenas seus próprios dados.
+
+### F2 — Cadastro de matérias
+- [ ] Consigo criar uma matéria com nome.
+- [ ] A matéria aparece na minha lista.
+- [ ] O sistema recusa matéria com nome repetido para o mesmo aluno.
+- [ ] Consigo excluir uma matéria (com confirmação).
+- [ ] Não vejo nem excluo matérias de outro aluno.
+
+### F3 — Registro de questão
+- [ ] Consigo registrar questão escolhendo matéria, informando assunto e resultado.
+- [ ] O formulário não envia com matéria não escolhida, assunto vazio ou resultado não marcado (JS e PHP).
+- [ ] A data é preenchida automaticamente.
+- [ ] O registro aparece na lista imediatamente.
+
+### F4 — Listagem com filtro e ordenação
+- [ ] Vejo todas as minhas questões.
+- [ ] Cada linha mostra matéria, assunto, resultado e data.
+- [ ] Consigo filtrar por matéria.
+- [ ] Consigo ordenar por data (mais recente/mais antiga).
+- [ ] Outro usuário não vê meus registros.
+
+### F5 — Filtro por período
+- [ ] Consigo ver só os registros dos **últimos 7 dias**.
+- [ ] Consigo ver só os registros do **mês atual**.
+- [ ] Consigo ver **todo o período**.
+- [ ] O filtro atualiza lista e estatísticas **sem recarregar** (JS + `fetch`).
+
+### F6 — Estatísticas
+- [ ] Vejo acertos, erros e percentual geral.
+- [ ] Vejo acertos, erros e percentual por matéria.
+- [ ] Vejo acertos, erros e percentual por assunto dentro de cada matéria.
+- [ ] As estatísticas respeitam o filtro por período.
+- [ ] Ao excluir um registro, os números atualizam sem recarregar.
+
+### F7 — Excluir registro
+- [ ] Ao clicar em excluir, o sistema pede confirmação (JS).
+- [ ] Confirmando, o registro some sem recarregar.
+- [ ] As estatísticas atualizam na hora.
+- [ ] Não consigo excluir registro de outro usuário.
+
+### F8 — Destaques visuais e barra de progresso
+- [ ] Acertos aparecem em **verde**; erros em **vermelho**.
+- [ ] Cada matéria tem uma **barra de progresso** com o % de acerto.
+- [ ] Vejo o **total de questões registradas**.
+- [ ] Quando não há registros, aparece mensagem de **lista vazia**.
+
+### F9 — Interatividade com JavaScript
+- [ ] Validação de campos obrigatórios antes de enviar.
+- [ ] Mensagens de erro sem recarregar.
+- [ ] Confirmação antes de excluir.
+- [ ] Exclusão e atualização de estatísticas via `fetch`.
+- [ ] Filtro por período dinâmico via `fetch`.
+
+### Gerais
+- [ ] Funciona em celular e computador.
+- [ ] Todas as telas internas exigem login.
+- [ ] Dados persistem no MySQL após recarregar.
+
+---
+
+## 6. Definição de pronto
+
+O projeto está pronto quando:
+- [ ] As 9 funcionalidades (F1–F9) passam nos critérios de aceitação.
+- [ ] Dois usuários de teste não se enxergam.
+- [ ] Funciona em celular e computador.
+- [ ] Dados persistem no MySQL.
+- [ ] Acessível em ambiente PHP + MySQL.
+
+---
+
+## 7. O que fica para versão futura
+
+| Funcionalidade | Motivo |
+|---|---|
+| Cronograma, metas, tarefas, redação | Não cabem em 3 dias |
+| Banco de questões com conteúdo | Exige curadoria |
+| Correção automática | Exige IA/NLP |
+| Login com Gmail | Exige OAuth |
+| Sincronização | Muito complexo |
+| Notificações | Exige Service Worker + Push |
+| Exportar JSON/PDF | Não cabe em 3 dias |
+| Offline | Não cabe em 3 dias |
+| Gráfico por matéria | Opcional, se sobrar tempo |
