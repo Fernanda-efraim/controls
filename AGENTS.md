@@ -19,8 +19,11 @@ Este arquivo define as regras para qualquer pessoa ou agente que altere este rep
 | MySQL/MariaDB (XAMPP) | Única fonte de armazenamento |
 | HTML5 + CSS3 | Páginas e layout responsivo |
 | JavaScript ES6 (`fetch`/DOM) | Validação, confirmação, exclusão e filtros sem recarregar |
+| FlyonUI v1.3.1 (exceção aprovada) | Componentes visuais via CSS compilado local em `assets/css/flyonui.css` |
 
 **Proibido:** frameworks PHP (Laravel, Symfony), frameworks/bibliotecas JS (jQuery, React, Vue), pacotes Composer, ORM, frameworks CSS (Bootstrap, Tailwind), APIs externas, `localStorage`, Service Worker/offline, exportação de arquivos.
+
+**Exceção do FlyonUI:** aprovada pelo responsável do projeto. Usar somente o CSS compilado local (`assets/css/flyonui.css`), sem Node, Tailwind ou CDN. As classes do FlyonUI complementam o `assets/css/estilo.css`, que continua sendo a fonte dos tokens e ajustes do DESIGN.md. Essa exceção não autoriza outros frameworks CSS nem bibliotecas JS.
 
 Se a solução exigir algo fora desta lista, está fora do escopo.
 
@@ -44,10 +47,12 @@ controls/
 │   ├── db.php                # conexão PDO
 │   ├── auth.php              # session_start, require_login, CSRF
 │   ├── funcoes.php           # e(), redirecionar(), helpers de período
+│   ├── consultas.php         # consultas PDO de usuário, matérias, questões e estatísticas
 │   ├── head.php              # <head>, CSS e cabeçalho comum
 │   └── footer.php            # rodapé + JS
 ├── assets/
-│   ├── css/estilo.css
+│   ├── css/flyonui.css       # FlyonUI v1.3.1 compilado localmente (exceção aprovada)
+│   ├── css/estilo.css        # tokens do DESIGN.md e ajustes do app
 │   └── js/dashboard.js
 ├── design/
 │   └── telas/                # imagens de referência do DESIGN.md (não usadas pelo app)
@@ -96,6 +101,7 @@ Regras:
 ### CSS
 - Classes em `kebab-case`; mobile-first; `!important` só com motivo.
 - Acerto = verde; erro = vermelho.
+- Classes do FlyonUI (`card`, `btn`, `input`, `select`…) são permitidas; cores, espaçamento e componentes próprios ficam no `estilo.css`.
 
 ### Formulários
 - Validação no JS e no PHP (mensagem do servidor prevalece).
@@ -109,7 +115,7 @@ Regras:
 - Nunca commitar senha, token, chave ou dump com dados reais.
 - Nunca embutir token em URL de remote, arquivo, print ou commit.
 - Se um segredo vazar: revogar imediatamente, gerar outro, limpar o histórico (ou recriar o repositório) e avisar.
-- O token que hoje está no remote deste repositório deve ser revogado; o remote deve ser `https://github.com/Fernanda-efraim/controls.git`.
+- O remote configurado é `https://github.com/Fernanda-efraim/controls.git`, sem token embutido. Se algum token aparecer no histórico ou em um remote, revogar e limpar o histórico.
 
 ## 6. Banco de dados
 
@@ -119,7 +125,7 @@ Regras:
 | `materias` | `id`, `usuario_id` (FK), `nome`, `criado_em` | UNIQUE(`usuario_id`, `nome`); FK para `usuarios` |
 | `questoes` | `id`, `materia_id` (FK), `assunto`, `acertou` TINYINT(1), `criado_em` | FK `ON DELETE CASCADE`; índice em `criado_em` |
 
-- Setup: importar `sql/schema.sql` no phpMyAdmin.
+- Setup: importar `sql/schema.sql` no phpMyAdmin; `sql/seed.sql` (opcional) cria as contas de demonstração.
 - Alterar o schema exige atualizar `sql/schema.sql`, `PLANO.md` e o PRODUCT.md.
 
 ## 7. Procedimento de testes
@@ -129,8 +135,9 @@ Sem framework de teste; verificação manual guiada.
 **Preparação**
 1. Iniciar Apache e MySQL no painel do XAMPP.
 2. Importar `sql/schema.sql` no phpMyAdmin.
-3. Configurar `includes/config.php` a partir do exemplo.
-4. Acessar `http://localhost/controls/`.
+3. Opcional: importar `sql/seed.sql` para as contas de demonstração.
+4. Configurar `includes/config.php` a partir do exemplo.
+5. Acessar `http://localhost/controls/`.
 
 **Antes de cada teste**
 - Rodar `php -l` em todos os arquivos alterados.

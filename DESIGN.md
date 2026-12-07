@@ -1,6 +1,8 @@
 # DESIGN.md — Direção visual do EnemFlow
 
-Complementa o `NAVEGACAO.md` (telas e fluxos) e o `AGENTS.md` (regras de código). Define o desenho simples do MVP: cores, tipografia, componentes, estados e comportamento responsivo. Sem frameworks, sem imagens pesadas e sem fontes externas.
+Complementa o `NAVEGACAO.md` (telas e fluxos) e o `AGENTS.md` (regras de código). Define o desenho simples do MVP: cores, tipografia, componentes, estados e comportamento responsivo. Sem imagens pesadas e sem fontes externas.
+
+**Componentes:** a interface usa o CSS compilado do FlyonUI v1.3.1 (`assets/css/flyonui.css`) como base de cartões, botões e campos. Os tokens, componentes próprios e acabamentos deste documento ficam em `assets/css/estilo.css`. Não há Node, Tailwind, CDN, JS de terceiros nem fontes externas.
 
 **Paleta em tons de azul.** Verde e vermelho aparecem apenas nos selos de resultado (Acertou/Errou), conforme a regra F8.
 
@@ -384,7 +386,7 @@ Seções de `assets/css/estilo.css`, nesta ordem:
 12. Estado vazio e esqueleto
 13. Media queries (mobile-first)
 
-Classes em `kebab-case`, sem `!important` e sem estilos inline. Um arquivo CSS e um arquivo JS (`dashboard.js`), conforme o `AGENTS.md`.
+Classes em `kebab-case`, sem `!important` e sem estilos inline. O projeto mantém o CSS próprio em `estilo.css` e o CSS compilado do FlyonUI; um arquivo JS (`dashboard.js`), conforme o `AGENTS.md`.
 
 ## 9. Regras de ouro
 
