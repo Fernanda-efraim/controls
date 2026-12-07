@@ -1,17 +1,17 @@
 # DESIGN.md — Direção visual do EnemFlow
 
-Complementa o `NAVEGACAO.md` (telas e fluxos) e o `AGENTS.md` (regras de código). Define o desenho simples do MVP: cores, tipografia, componentes, estados e comportamento responsivo. Sem imagens pesadas e sem fontes externas.
+Complementa o `NAVEGACAO.md` (telas e fluxos) e o `AGENTS.md` (regras de código). Define cores, tipografia, componentes, estados e comportamento responsivo. Sem imagens pesadas e sem fontes externas.
 
 **Componentes:** a interface usa o CSS compilado do FlyonUI v1.3.1 (`assets/css/flyonui.css`) como base de cartões, botões e campos. Os tokens, componentes próprios e acabamentos deste documento ficam em `assets/css/estilo.css`. Não há Node, Tailwind, CDN, JS de terceiros nem fontes externas.
 
-**Paleta em tons de azul.** Verde e vermelho aparecem apenas nos selos de resultado (Acertou/Errou), conforme a regra F8.
+**Paleta em tons de azul.** Verde e vermelho aparecem nos selos de resultado (Acertou/Errou), nos status e nas ações de perigo.
 
 ## 1. Princípios
 
 - **Simples para usuário leigo**: uma ação principal por tela, textos curtos em português.
 - **Mobile-first**: projetar em 360 px e ampliar; nunca gerar rolagem horizontal.
 - **Clareza acima de decoração**: fundo claro, cartões brancos, bordas suaves.
-- **Semântica de cor**: verde para acerto, vermelho para erro, azul para ação.
+- **Semântica de cor**: verde para acerto/concluído, vermelho para erro/perigo, azul para ação.
 - **Consistência**: mesmas classes e os mesmos componentes em todas as telas.
 - **Acessível por padrão**: contraste, foco visível, alvos de toque e rótulos.
 
@@ -63,49 +63,44 @@ Entrelinha 1.5; textos de apoio com `--cor-texto-suave`.
 ## 3. Layout e breakpoints
 
 - Container centralizado, largura máxima de 960 px, com 16 px de margem no celular e 24 px no computador.
-- Cabeçalho fixo no topo da página (não fixo na tela): nome do app à esquerda; navegação e Sair à direita; quebra em duas linhas no celular.
-- Administradores veem também o link “Usuários” no cabeçalho.
-- Breakpoints: até 639 px (celular), 640–959 px (tablet), 960 px ou mais (computador).
+- Cabeçalho no topo (não fixo na tela): marca à esquerda; navegação e Sair à direita; quebra em duas linhas no celular.
+- Navegação: Dashboard, Áreas, + Nova questão, Planos, Redações, Conta; “Usuários” só para administrador; Sair.
+- Breakpoints: até 479 px (celular), 480–639 px, 640–959 px (tablet), 960 px ou mais (computador).
 
 **Wireframe — celular (dashboard)**
 
 ```
 +--------------------------------+
 | EnemFlow                 Sair  |
-| Dashboard  Matérias  + Nova    |
+| Dashboard Áreas + Nova         |
+| Planos Redações Conta          |
 +--------------------------------+
-| Matéria  [ Todas          v ]  |
+| Área     [ Todas          v ]  |
 | Período  [ Todo o período v ]  |
 | Ordem    [ Mais recentes  v ]  |
 +--------------------------------+
 | +------------+  +------------+ |
-| | Total      |  | Acertos    | |
-| |    12      |  |     9      | |
+| | Total  12  |  | Acertos 9  | |
 | +------------+  +------------+ |
 | +------------+  +------------+ |
-| | Erros      |  | % de acerto| |
-| |     3      |  |    75%     | |
+| | Erros   3  |  | Acerto 75% | |
 | +------------+  +------------+ |
 +--------------------------------+
-| Por matéria                    |
+| Por área                       |
 | Matemática          8/10  80%  |
 | [##########--------]           |
-| Biologia            1/2   50%  |
+| Natureza            1/2   50%  |
 | [######------------]           |
 +--------------------------------+
 | Por assunto (abre/fecha)       |
 | > Matemática                   |
-| > Biologia                     |
+| > Ciências da Natureza         |
 +--------------------------------+
 | Registros (12)                 |
 | +----------------------------+ |
 | | Resolver inequações        | |
 | | Matemática · 12/06  Acertou| |
-| |                    Excluir | |
-| +----------------------------+ |
-| | Fotossíntese               | |
-| | Biologia · 12/06     Errou | |
-| |                    Excluir | |
+| |            Editar  Excluir | |
 | +----------------------------+ |
 +--------------------------------+
 ```
@@ -114,94 +109,143 @@ Entrelinha 1.5; textos de apoio com `--cor-texto-suave`.
 
 ```
 +--------------------------------------------------------------+
-| EnemFlow      Dashboard  Matérias  Nova questão       Sair   |
+| EnemFlow   Dashboard Áreas + Nova Planos Redações Conta  Sair |
 +--------------------------------------------------------------+
-| Matéria [Todas v]   Período [Todo o período v]   Ordem [Mais recentes v] |
+| Área [Todas v]   Período [Todo o período v]   Ordem [Recentes v] |
 +--------------------------------------------------------------+
 | +-----------+ +-----------+ +-----------+ +-----------+      |
 | | Total  12 | | Acertos 9 | | Erros   3 | | Acerto 75%|      |
 | +-----------+ +-----------+ +-----------+ +-----------+      |
 +--------------------------------------------------------------+
-| Por matéria                                                  |
+| Por área                                                     |
 | Matemática   8/10   80%  [##########--------]                |
-| Biologia     1/2    50%  [######------------]                |
+| Natureza     1/2    50%  [######------------]                |
 +--------------------------------------------------------------+
 | Por assunto (abre e fecha sem JS)                            |
 | v Matemática — 6 assuntos · 8/10                             |
 |     Resolver inequações                    3/3 · 100%        |
 |     Funções quadráticas                    3/4 · 75%         |
-|     Trigonometria                          2/3 · 67%         |
-| > Biologia — 2 assuntos · 1/2                                |
 +--------------------------------------------------------------+
 | Registros (12)                                               |
-| Matéria     | Assunto            | Resultado | Data   | Ação    |
-| Matemática  | Resolver inequações| Acertou   | 12/06  | Excluir |
-| Biologia    | Fotossíntese       | Errou     | 12/06  | Excluir |
+| Área       | Edição    | Assunto      | Resultado | Data  | Ação  |
+| Matemática | ENEM 2025 | Inequações   | Acertou   | 12/06 | Editar · Excluir |
 +--------------------------------------------------------------+
 ```
 
-**Wireframe — matérias (computador)**
+**Wireframe — áreas (computador)**
 
 ```
 +--------------------------------------------------------------+
-| EnemFlow      Dashboard  Matérias  Nova questão       Sair   |
+| Áreas do ENEM                           4 áreas · 12 questões |
 +--------------------------------------------------------------+
-| Nova matéria                                                 |
-| [ Nome da matéria                      ] [ Criar matéria ]   |
-| Matéria criada.                                              |
-+--------------------------------------------------------------+
-| Matérias registradas                  2 matérias · 12 conteúdos |
-| Matéria    | Conteúdos registrados         | Acertos | Erros | %  | Ações |
-| Matemática | Inequações, funções, trigono…  |    8    |   2   |80% | Ver conteúdos · Excluir |
-|   Conteúdos de Matemática — 10 registrados                           |
-|   Assunto              | Resultado | Data                           |
-|   Resolver inequações  | Acertou   | 12/06                          |
-|   Funções quadráticas  | Acertou   | 11/06                          |
-|   Trigonometria        | Errou     | 10/06                          |
-|   Ver todos os 10 conteúdos                                          |
-| Biologia   | Fotossíntese, genética       |    1    |   1   |50% | Ver conteúdos · Excluir |
+| +---------------------------+  +---------------------------+ |
+| | Linguagens           67%  |  | Ciências Humanas     50%  | |
+| | 3 questões · 2 acertos    |  | 2 questões · 1 acerto     | |
+| | [########------------]    |  | [######------------]      | |
+| | Ver conteúdos             |  | Ver conteúdos             | |
+| | Filtrar · Registrar       |  | Filtrar · Registrar       | |
+| +---------------------------+  +---------------------------+ |
+| v Conteúdos de Linguagens — 3                                 |
+|   Interpretação de texto | Acertou | 12/06 | Editar           |
 +--------------------------------------------------------------+
 ```
 
-**Wireframe — matérias (celular)**
+Sem formulário de criação: as quatro áreas são fixas e sempre aparecem.
+
+**Wireframe — registrar/editar questão**
 
 ```
-+--------------------------------+
-| EnemFlow                 Sair  |
-| Dashboard  Matérias  + Nova    |
-+--------------------------------+
-| Nova matéria                   |
-| [ Nome da matéria           ]  |
-| [      Criar matéria        ]  |
-+--------------------------------+
-| Matérias registradas        2  |
-| +----------------------------+ |
-| | Matemática            80%  | |
-| | 10 conteúdos · 8 acertos   | |
-| | 2 erros                    | |
-| | Ocultar conteúdos  Excluir | |
-| | Conteúdos registrados    10| |
-| | Resolver inequações        | |
-| | Acertou · 12/06            | |
-| | Trigonometria              | |
-| | Errou · 10/06              | |
-| +----------------------------+ |
-| | Biologia              50%  | |
-| | 2 conteúdos · 1 acerto     | |
-| | 1 erro                     | |
-| | Ver conteúdos      Excluir | |
-| +----------------------------+ |
-+--------------------------------+
++--------------------------------------------------------------+
+| Questão                                                      |
+| Área [ Matemática v ]   Edição [ ENEM 2025 v ] (opcional)    |
+| Assunto [ Funções quadráticas                  ]             |
+| Data [ 12/06/2026 ]   Resultado (•) Acertou  ( ) Errou       |
++--------------------------------------------------------------+
+| v Detalhes da questão (opcional)                             |
+| Enunciado [..............................................]   |
+| A [.......] B [.......] C [.......] D [.......] E [.......]  |
+| Resposta correta [ A v ]   Resposta marcada [ A v ]          |
+| Fonte [ ENEM 2025, questão 12 ]                              |
++--------------------------------------------------------------+
+| [ Salvar questão ]   [ Cancelar ]                            |
++--------------------------------------------------------------+
 ```
 
-**Estados da tela de matérias**
+**Wireframe — planos**
 
-- Carregando: esqueleto de linhas com o cabeçalho "Matérias registradas" mantido e o formulário visível.
-- Erro de carga: alerta "Não foi possível carregar as matérias. Tente novamente." acima da tabela; a tabela anterior permanece.
-- Sem matérias: "Nenhuma matéria registrada. Crie a primeira para começar a registrar conteúdos." com o foco no campo; nenhuma tabela é exibida.
-- Nome repetido: mensagem junto ao campo "Você já tem uma matéria com esse nome.".
-- Conteúdos vazios: a sub-tabela mostra "Nenhum conteúdo registrado nesta matéria.".
-- Sucesso: "Matéria criada.", campo limpo e linha nova com totais atualizados; excluir remove a linha após a confirmação.
+```
++--------------------------------------------------------------+
+| Planos de estudo                                             |
+| +--------------------- Novo plano -------------------------+ |
+| | Edição [ENEM 2026 v]  Nome [Revisão ENEM 2026          ] | |
+| | Objetivo [............................................] | |
+| | Início [01/11/2026]   Fim [08/11/2026]                    | |
+| | [ Criar plano ]                                           | |
+| +----------------------------------------------------------+ |
+| Revisão ENEM 2026          ENEM 2026          [Ativo]       |
+| 01/11 – 08/11 · 5 itens                                      |
+| Abrir cronograma   Concluir   Arquivar   Excluir             |
++--------------------------------------------------------------+
+```
+
+**Wireframe — cronograma**
+
+```
++--------------------------------------------------------------+
+| Revisão ENEM 2026 · [Ativo]              Voltar aos planos   |
+| +----------------- Adicionar item ------------------------+ |
+| | Área [Matemática v]  Assunto [Probabilidade          ] | |
+| | Data [14/11/2026]    Duração [45] min                   | |
+| | Descrição [.........................................]   | |
+| | [ Adicionar item ]                                      | |
+| +---------------------------------------------------------+ |
+| Probabilidade · Matemática · 14/11 · 45 min · [Pendente]    |
+| Concluir   Cancelar   Excluir                                |
++--------------------------------------------------------------+
+```
+
+Plano `concluido` ou `arquivado`: o formulário some e as ações de status somem; fica só a leitura.
+
+**Wireframe — redações**
+
+```
++--------------------------------------------------------------+
+| Redações                                                     |
+| Tema [Desafios da mobilidade urbana no Brasil             ]  |
+| Edição [ENEM 2025 v]   Data [05/10/2026]                    |
+| C1 [160] C2 [180] C3 [160] C4 [180] C5 [180]                |
+| Nota total: 860                                              |
+| Feedback [...............................................]  |
+| [ Registrar redação ]                                        |
++--------------------------------------------------------------+
+| Minhas redações                                              |
+| Desafios da mobilidade urbana · ENEM 2025 · 860             |
+| Editar   Excluir                                             |
++--------------------------------------------------------------+
+```
+
+No celular, as cinco competências ficam em duas colunas (480 px ou mais) e em cinco colunas a partir de 960 px.
+
+**Wireframe — conta**
+
+```
++--------------------------------------------------------------+
+| Minha conta                                                  |
+| +------------------- Dados da conta ----------------------+ |
+| | Nome [Ana Souza]      Email [ana@teste.com]              | |
+| | [ Salvar dados ]                                         | |
+| +----------------------------------------------------------+ |
+| +------------------- Trocar senha ------------------------+ |
+| | Senha atual [........]  Nova [........]  Confirmar [..]  | |
+| | [ Atualizar senha ]                                      | |
+| +----------------------------------------------------------+ |
+| +------------------- Zona de perigo ----------------------+ |
+| | Excluir conta remove planos, questões e redações.        | |
+| | Senha [........]  [ ] Entendo que meus dados serão removidos | |
+| | [ Excluir minha conta ]                                   | |
+| +----------------------------------------------------------+ |
++--------------------------------------------------------------+
+```
 
 **Wireframe — login e cadastro**
 
@@ -214,6 +258,7 @@ Entrelinha 1.5; textos de apoio com `--cor-texto-suave`.
 | | Senha                  | |
 | | [                    ] | |
 | | [      Entrar        ] | |
+| |   Conta de demonstração| |
 | |     Criar conta        | |
 | +------------------------+ |
 +----------------------------+
@@ -223,23 +268,7 @@ Cartão único, largura máxima de 400 px, centralizado; botão em largura total
 
 **Estados do login**
 
-```
-+----------------------------+
-|          EnemFlow          |
-| +------------------------+ |
-| | Conta criada. Faça     | |
-| | login.                 | |
-| | Email                  | |
-| | [ ana@teste.com      ] | |
-| | Senha                  | |
-| | [ ••••••             ] | |
-| | [      Entrar        ] | |
-| |     Criar conta        | |
-| +------------------------+ |
-+----------------------------+
-```
-
-- Aviso de sessão (exibido uma vez): "Conta criada. Faça login.", "Faça login para continuar." ou "Você saiu da sua conta.".
+- Aviso de sessão (exibido uma vez): "Conta criada. Faça login.", "Faça login para continuar.", "Você saiu da sua conta." ou "Conta excluída com sucesso.".
 - Erro de credencial: alerta "Email ou senha inválidos." acima dos campos; o email digitado permanece.
 - Carregando: botão "Entrando..." desabilitado (opacidade 0.6).
 - Sucesso: redireciona ao dashboard, sem tela intermediária.
@@ -252,7 +281,6 @@ Cartão único, largura máxima de 400 px, centralizado; botão em largura total
 - Senha com botão "Mostrar/Ocultar"; cadastro com contador `0/100` no nome e dica de mínimo de 6 caracteres.
 - Botão principal em largura total; link secundário centralizado ("Criar conta" ou "Já tenho conta").
 - Alertas de sucesso, aviso e erro no topo do cartão; login com atalho clicável para a conta de demonstração.
-- Próximas páginas de acesso devem reutilizar `acesso`, `cartao-acesso`, `campo`, `label-text`, `input`, `btn-primary`, `erro-campo` e `alerta-*`.
 
 **Entrada — `index.php`**
 
@@ -265,14 +293,14 @@ index.php --(sessão ativa)--> dashboard.php
     +------(sem sessão)------> login.php
 ```
 
-Sem tela própria: com sessão ativa, `login.php` e `cadastro.php` também redirecionam ao dashboard.
+Com sessão ativa, `login.php` e `cadastro.php` também redirecionam ao dashboard.
 
 ## 4. Componentes
 
 ### Botões
 - Primário: fundo `--cor-primaria`, texto branco, altura mínima de 44 px, raio 8 px, padding 12 × 16 px.
 - Secundário: fundo branco, borda `--cor-borda`, texto `--cor-primaria`.
-- Perigo: fundo `--cor-erro` ou texto vermelho (na linha da lista), usado apenas para excluir.
+- Perigo (`.btn-perigo`): fundo `--cor-erro` ou texto vermelho na linha da lista, usado apenas para excluir.
 - Estados: hover escurece 10%, foco com anel de 2 px azul e afastamento, desabilitado com opacidade 0.6 e cursor padrão.
 
 ### Campos de formulário
@@ -280,6 +308,7 @@ Sem tela própria: com sessão ativa, `login.php` e `cadastro.php` também redir
 - Altura mínima de 44 px, borda `--cor-borda`, raio 8 px, fundo branco.
 - Foco: borda azul e anel suave.
 - Erro: borda `--cor-erro` e mensagem de 14 px logo abaixo, ligada por `aria-describedby`.
+- `textarea.input` com a mesma borda, raio e foco; redimensionamento vertical.
 - Selects com a mesma aparência dos campos de texto.
 
 ### Resultado (rádio)
@@ -290,6 +319,7 @@ Sem tela própria: com sessão ativa, `login.php` e `cadastro.php` também redir
 ### Selos (badges)
 - Acertou: fundo `--cor-acerto-fundo`, texto `--cor-acerto`, raio 999 px, 12 px, peso 600.
 - Errou: fundo `--cor-erro-fundo`, texto `--cor-erro`.
+- Status de plano e item reaproveitam o padrão: pendente/rascunho em azul, ativo em azul forte, concluído em verde, cancelado/arquivado em cinza.
 - O texto sempre acompanha a cor (nunca depender só da cor).
 
 ### Barra de progresso
@@ -299,10 +329,9 @@ Sem tela própria: com sessão ativa, `login.php` e `cadastro.php` também redir
 - Sem registros no período: trilho vazio e legenda "sem registros no período".
 
 ### Detalhe por assunto
-- Agrupado por matéria em `<details>`; abre e fecha sem JS.
-- Cabeçalho com nome da matéria, quantidade de assuntos e acertos/total ("Matemática — 6 assuntos · 8/10").
+- Agrupado por área em `<details>`; abre e fecha sem JS.
+- Cabeçalho com nome da área, quantidade de assuntos e acertos/total ("Matemática — 6 assuntos · 8/10").
 - Ao abrir, fundo azul claro e uma linha por assunto com "acertos/total · percentual".
-- Fechado, mostra apenas o cabeçalho de cada matéria.
 
 ### Cartões de estatística
 - Fundo branco, borda, raio 12 px, sombra suave, padding 16 px.
@@ -310,18 +339,38 @@ Sem tela própria: com sessão ativa, `login.php` e `cadastro.php` também redir
 - Acertos em verde, erros em vermelho, total em texto padrão, percentual em azul.
 
 ### Lista de registros
-- Celular: cartões empilhados com assunto em destaque, matéria e data em 14 px, selo à direita e botão Excluir em texto.
-- Computador: linhas em grade com colunas Matéria, Assunto, Resultado, Data e Ação, separadas por borda inferior.
+- Celular: cartões empilhados com assunto em destaque, área/edição e data em 14 px, selo à direita, link Editar e botão Excluir em texto.
+- Computador: linhas em grade com colunas Área, Edição, Assunto, Resultado, Data e Ação (130 px), separadas por borda inferior.
+- A ação Editar/Excluir fica em `.registro-acao`, com os dois controles lado a lado.
 - Foco e hover leves na linha; sem sombra pesada.
 
-### Tabela de matérias e conteúdos
-- Computador: tabela com cabeçalho Matéria, Conteúdos registrados, Acertos, Erros, % de acerto e Ações; linhas separadas por borda inferior; colunas numéricas alinhadas à direita.
-- "Conteúdos registrados": prévia de até 3 assuntos em texto e a contagem total ("10 conteúdos").
-- "Ver conteúdos" expande, logo abaixo da linha, uma sub-tabela em fundo azul claro com Assunto, Resultado e Data; o botão alterna para "Ocultar conteúdos" e usa `aria-expanded`.
-- Percentual em selo azul; Acertou/Errou em verde/vermelho (F8).
-- Celular: cada matéria vira um cartão com nome, percentual, resumo (conteúdos · acertos · erros) e as mesmas ações; a sub-tabela vira uma lista de linhas com assunto, selo e data.
-- Matéria sem conteúdos: a sub-tabela mostra "Nenhum conteúdo registrado nesta matéria."
-- Nunca rolar na horizontal: no celular, os cartões substituem as colunas.
+### Cartões de área
+- `.grade-areas` com uma coluna no celular e duas a partir de 960 px.
+- Cada `.area-card` mostra nome, descrição, `.area-numeros` (questões, acertos, erros, percentual), barra de progresso e links.
+- `.area-conteudos` é a lista expansível com assunto, resultado, data e Editar.
+- Área sem questões: números zerados e "Nenhum conteúdo registrado nesta área.".
+
+### Planos e cronograma
+- `.grade-planos` com uma coluna no celular e duas a partir de 960 px.
+- Cada plano mostra nome, edição, objetivo, período, selo de status, contagem de itens e ações.
+- Itens do cronograma em cartões com área, data, duração, status e ações; no computador, alinhados em linha.
+- Plano somente leitura: aviso visível e ausência dos controles de criação/status.
+
+### Redações
+- `.grade-redacoes` com uma coluna no celular e duas a partir de 960 px.
+- `.grupo-competencias` com `.grade-competencias`: duas colunas a partir de 480 px e cinco a partir de 960 px.
+- A prévia “Nota total” fica destacada e é atualizada pelo JS ao digitar.
+- Cada redação na lista mostra tema, edição, data, nota total e ações.
+
+### Conta
+- `.conta-grade`: uma coluna no celular, duas a partir de 960 px para dados e senha.
+- `.zona-perigo` com borda vermelha suave, texto de aviso e `.opcao-confirmacao` para o checkbox.
+- A exclusão exige senha e confirmação explícita.
+
+### Tabela de usuários (admin)
+- `.tabela-usuarios` no desktop com nome, email, perfil, cadastro, planos, questões e redações.
+- No celular, cartões empilhados com os mesmos dados.
+- Somente leitura, sem ações de edição.
 
 ### Alertas e toasts
 - Alerta em linha: fundo claro (azul para informação e sucesso, vermelho para erro), borda correspondente, raio 8 px, texto curto e, quando necessário, um botão de ação.
@@ -329,18 +378,18 @@ Sem tela própria: com sessão ativa, `login.php` e `cadastro.php` também redir
 
 ### Esqueleto de carregamento
 - Blocos cinza-claros com animação de opacidade suave, sem bibliotecas.
-- Usado nos cartões, na lista e no detalhe por matéria durante o `fetch`.
+- Usado nos cartões, na lista e no detalhe por área durante o `fetch`.
 
 ### Estado vazio
 - Centralizado, sem ilustrações: título curto, uma linha de explicação e um botão primário.
-- Exemplos: "Nenhuma questão registrada ainda." + "Registrar questão"; "Nenhuma matéria registrada." + "Criar matéria".
+- Exemplos: "Nenhuma questão registrada ainda." + "Registrar questão"; "Nenhum plano criado." + foco no formulário.
 - Vazio por filtro: "Nenhuma questão neste período." + "Limpar filtros", com os selects preservados e estatísticas zeradas.
 
 ### Confirmação
-- MVP: `confirm()` nativo, com texto específico para questão e matéria.
+- `confirm()` nativo, com texto específico para questão, plano, item, redação e conta.
 - Questão: "Excluir esta questão? Essa ação não pode ser desfeita.".
-- Matéria: "Excluir 'Matemática'? As 12 questões vinculadas também serão excluídas.".
-- Opcional depois do MVP: diálogo próprio com fundo escurecido, título, texto, Cancelar e Excluir; foco preso no diálogo.
+- Plano: inclui o aviso de remoção do cronograma em cascata.
+- Conta: exige senha e checkbox antes de confirmar.
 
 ## 5. Interação e estados
 
@@ -353,6 +402,7 @@ Sem tela própria: com sessão ativa, `login.php` e `cadastro.php` também redir
 | Vazio | Mensagem clara e ação primária; nunca tela em branco |
 | Vazio por filtro | "Nenhuma questão neste período.", botão Limpar filtros e números zerados; os filtros escolhidos permanecem |
 | Desabilitado | Opacidade 0.6, sem clique, rótulo pode mudar ("Entrando...", "Salvando...") |
+| Somente leitura | Formulários ocultos, selo de status e aviso explicando o bloqueio |
 
 Transições de 150 ms; respeitar `prefers-reduced-motion`.
 
@@ -360,10 +410,12 @@ Transições de 150 ms; respeitar `prefers-reduced-motion`.
 
 - **Login e cadastro**: cartão de 400 px; no celular, ocupa a largura toda com margens de 16 px.
 - **Dashboard**: estatísticas em 2 × 2 no celular e 4 colunas a partir de 640 px; filtros empilhados no celular e em linha no computador; lista em cartões no celular e linhas em grade no computador.
-- **Matérias**: formulário no topo e tabela de matérias registradas (conteúdos, acertos, erros e percentual) a partir de 640 px; no celular, cartões empilhados com expansão dos conteúdos; largura máxima de 720 px; nunca rolar na horizontal.
-- **Registrar questão**: coluna única de 560 px; resultado em dois cartões lado a lado; botões Registrar questão e Cancelar empilhados no celular.
-- **Estados da questão**: carregando mostra "Carregando matérias..." no select; sem matérias, aviso com "Criar matéria" e campos desabilitados; validação no campo com borda vermelha e mensagem; erro mantém os dados digitados.
-- **Sair**: sem tela; volta ao login com o aviso "Você saiu da sua conta.".
+- **Áreas**: cartões em uma coluna no celular e duas a partir de 960 px; links e conteúdos empilhados; largura máxima de 960 px; nunca rolar na horizontal.
+- **Questão**: coluna única de 560 px; resultado em dois cartões lado a lado; alternativas e detalhes em uma coluna no celular e duas a partir de 640 px.
+- **Planos e cronograma**: formulários em uma coluna; cartões de plano em duas colunas a partir de 960 px; ações empilhadas no celular.
+- **Redações**: competências em uma coluna no celular, duas a partir de 480 px e cinco a partir de 960 px; cartões de redação em duas colunas a partir de 960 px.
+- **Conta**: uma coluna no celular e duas a partir de 960 px; zona de perigo sempre por último.
+- **Usuários**: tabela no desktop e cartões no celular.
 - **Cabeçalho**: no celular, navegação em linha própria com quebra; no computador, tudo em uma linha.
 - Nunca exigir rolagem horizontal; textos longos quebram linha.
 
@@ -375,7 +427,7 @@ Transições de 150 ms; respeitar `prefers-reduced-motion`.
 - Alvos de toque com pelo menos 44 × 44 px.
 - Foco sempre visível; ordem de tabulação natural.
 - Selos com texto, não apenas cor.
-- Tabelas com `<th scope="col">` e legenda; o botão de expandir conteúdos usa `aria-expanded` e `aria-controls`.
+- Tabelas com `<th scope="col">` e legenda; botões de expandir usam `aria-expanded` e `aria-controls`.
 - Toasts e alertas anunciados com `aria-live`.
 - `prefers-reduced-motion` desliga animações não essenciais.
 
@@ -392,18 +444,20 @@ Seções de `assets/css/estilo.css`, nesta ordem:
 7. Cartões e estatísticas
 8. Barra de progresso
 9. Lista de registros e selos
-10. Tabela de matérias e sub-tabela de conteúdos
+10. Áreas e conteúdos
 11. Alertas e toasts
 12. Estado vazio e esqueleto
-13. Media queries (mobile-first)
+13. Planos, cronograma, redações, conta e usuários (bloco 13.5)
+14. Media queries (mobile-first: 480, 640 e 960 px)
 
 Classes em `kebab-case`, sem `!important` e sem estilos inline. O projeto mantém o CSS próprio em `estilo.css` e o CSS compilado do FlyonUI; um arquivo JS (`dashboard.js`), conforme o `AGENTS.md`.
 
 ## 9. Regras de ouro
 
 - Acerto é verde e erro é vermelho, sempre com texto ao lado.
-- Fora dos selos de resultado, a interface usa apenas a escala de azul.
+- Fora dos selos de resultado e da zona de perigo, a interface usa apenas a escala de azul.
 - Uma ação primária por tela; excluir é sempre secundário ou perigo.
+- Plano concluído/arquivado é somente leitura: esconder, não desabilitar visualmente sem explicação.
 - Nada de fontes, ícones ou imagens externas.
 - Layout máximo de 960 px, legível em 360 px.
 - Mensagens curtas, em português, dizendo o que aconteceu e o que fazer.
@@ -414,43 +468,16 @@ Classes em `kebab-case`, sem `!important` e sem estilos inline. O projeto manté
 - [ ] Dashboard legível em 360 px e 1280 px, sem rolagem horizontal.
 - [ ] Estatísticas em 2 × 2 no celular e 4 colunas no computador.
 - [ ] Barra de progresso proporcional, com percentual e contagem.
-- [ ] Selos de acerto e erro com texto e contraste adequado.
-- [ ] Tabela de matérias mostra conteúdos, acertos, erros e percentual; expandir revela assunto, resultado e data.
-- [ ] Tabela vira cartões no celular, sem rolagem horizontal.
-- [ ] Estados de carregamento, vazio, sucesso e erro visíveis e distintos.
+- [ ] Selos de acerto, erro e status com texto e contraste adequado.
+- [ ] Cartões de área mostram números e conteúdos expansíveis; viram uma coluna no celular.
+- [ ] Questão mostra resultado em cartões e detalhes opcionais sem quebrar o layout.
+- [ ] Planos e cronograma exibem status e bloqueiam edição quando concluídos/arquivados.
+- [ ] Redações mostram a prévia da nota total e as cinco competências responsivas.
+- [ ] Conta separa dados, senha e zona de perigo.
+- [ ] Tabela de usuários vira cartões no celular.
+- [ ] Estados de carregamento, vazio, sucesso, erro e somente leitura visíveis e distintos.
 - [ ] Foco visível em botões, campos e links.
 - [ ] Botões com altura mínima de 44 px.
 - [ ] Toasts anunciados por leitores de tela.
-- [ ] Entrada e estados do login (aviso, erro, carregando) representados.
-- [ ] Matérias com carregando, erro, vazio e conteúdos vazios representados.
-- [ ] Questão com carregando, sem matérias, Cancelar e validação.
-- [ ] Confirmação antes de excluir questão ou matéria.
+- [ ] Confirmação antes de excluir questão, plano, item, redação ou conta.
 - [ ] Nenhuma dependência de framework, fonte externa ou imagem.
-
-## 11. Representação visual das telas
-
-Imagens de referência geradas a partir dos wireframes e da galeria do `NAVEGACAO.md`, na paleta azul. São arquivos de documentação: a interface do app continua sem imagens.
-
-**Acesso — login, cadastro, avisos, erro e entrada**
-
-![Login, cadastro com erros, login com aviso, login com erro, Entrando e decisão do index.php](design/telas/01-acesso.png)
-
-**Dashboard — computador e celular**
-
-![Dashboard com filtros, estatísticas, por matéria, por assunto e registros](design/telas/02-dashboard.png)
-
-**Estados do dashboard**
-
-![Carregando, vazio, vazio por filtro, sucesso e erro](design/telas/03-estados.png)
-
-**Matérias e conteúdos registrados**
-
-![Tabela de matérias com conteúdos, cartões no celular, carregando, erro e conteúdos vazios](design/telas/04-materias.png)
-
-**Registrar questão**
-
-![Formulário de questão, sem matérias e carregando matérias](design/telas/05-questao.png)
-
-**Confirmação e saída**
-
-![Excluir matéria, excluir questão, logout e login após sair](design/telas/06-confirmacao-saida.png)

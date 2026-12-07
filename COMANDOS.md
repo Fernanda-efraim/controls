@@ -8,20 +8,20 @@ Guia rápido para preparar o banco e executar o projeto no XAMPP.
 - PHP 8.x.
 - Git Bash para os comandos com `C:/...` e redirecionamento `<`.
 
-## Primeira execução
+## Primeira execução (banco novo)
 
 ```bash
 cd C:/xampp/htdocs/controls
 git pull origin main
 
-# 1. Cria o banco controle e as tabelas
+# 1. Cria o banco controle e as sete tabelas
 "C:/xampp/mysql/bin/mysql.exe" -u root < sql/schema.sql
 
-# 2. Cria o usuário padrão e os dados de demonstração
+# 2. Cria o usuário padrão, as contas de demonstração e os dados fixos
 "C:/xampp/mysql/bin/mysql.exe" -u root < sql/seed.sql
 
-# 3. Confere os usuários criados
-"C:/xampp/mysql/bin/mysql.exe" -u root -e "USE controle; SHOW TABLES; SELECT nome, email FROM usuarios;"
+# 3. Confere as tabelas e os usuários criados
+"C:/xampp/mysql/bin/mysql.exe" -u root -e "USE controle; SHOW TABLES; SELECT nome, email, perfil FROM usuarios;"
 ```
 
 Depois:
@@ -33,15 +33,27 @@ Depois:
    - Senha: `Contr013`
 4. Com o usuário padrão, abra `http://localhost/controls/usuarios.php`.
 
-## Atualizar banco já existente
+## Banco antigo (modelo de matérias)
 
-Se o banco `controle` foi criado antes do perfil de administrador, adicione a coluna uma única vez:
+Se o banco `controle` ainda tem a tabela `materias` e as questões ligadas a ela:
 
 ```bash
-"C:/xampp/mysql/bin/mysql.exe" -u root -e "USE controle; ALTER TABLE usuarios ADD COLUMN perfil VARCHAR(20) NOT NULL DEFAULT 'aluno' AFTER email; UPDATE usuarios SET perfil = 'admin' WHERE email = 'admin@controle.com.br';"
+cd C:/xampp/htdocs/controls
+
+# 1. Cria as tabelas novas e mantém as existentes
+"C:/xampp/mysql/bin/mysql.exe" -u root < sql/schema.sql
+
+# 2. Migra as questões antigas para áreas e remove materias (executar uma única vez)
+"C:/xampp/mysql/bin/mysql.exe" -u root < sql/migracao-v2.sql
+
+# 3. Regera as contas e os dados de demonstração
+"C:/xampp/mysql/bin/mysql.exe" -u root < sql/seed.sql
+
+# 4. Confere o resultado
+"C:/xampp/mysql/bin/mysql.exe" -u root -e "USE controle; SHOW TABLES; SELECT COUNT(*) AS questoes FROM questoes;"
 ```
 
-Depois importe o seed atualizado para gravar o perfil do usuário padrão.
+A migração mapeia o nome da matéria antiga para uma das quatro áreas do ENEM e usa a data de criação como `data_registro`. Faça backup antes: a tabela `materias` é removida.
 
 ## MySQL com senha no root
 
@@ -56,7 +68,8 @@ Use `-p` no final dos comandos:
 
 1. Abra `http://localhost/phpmyadmin/`.
 2. Importe `sql/schema.sql`.
-3. Importe `sql/seed.sql`.
+3. Em banco antigo, importe `sql/migracao-v2.sql` uma única vez.
+4. Importe `sql/seed.sql`.
 
 ## Clone novo
 
