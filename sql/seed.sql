@@ -3,19 +3,21 @@ USE controle;
 SET NAMES utf8mb4;
 
 -- Usuário padrão: admin@controle.com.br / Contr013
-INSERT INTO usuarios (nome, email, senha_hash)
-VALUES ('Administrador', 'admin@controle.com.br', '$2y$12$z.ti8eoslM9duIBtjBNF6.8R3DT6lhXfl7HtF667I0Nl0F/qqTSHW')
+INSERT INTO usuarios (nome, email, perfil, senha_hash)
+VALUES ('Administrador', 'admin@controle.com.br', 'admin', '$2y$12$z.ti8eoslM9duIBtjBNF6.8R3DT6lhXfl7HtF667I0Nl0F/qqTSHW')
 ON DUPLICATE KEY UPDATE
     nome = VALUES(nome),
+    perfil = VALUES(perfil),
     senha_hash = VALUES(senha_hash);
 
 -- Contas de demonstração: senha 123456 para as duas.
-INSERT INTO usuarios (nome, email, senha_hash)
+INSERT INTO usuarios (nome, email, perfil, senha_hash)
 VALUES
-    ('Ana Souza', 'ana@teste.com', '$2y$12$IntmpglnwiBYnzV2nyUzWOk9HT6rJrJIlvmF6NNRfQHOXEp.R9GOO'),
-    ('João Lima', 'joao@teste.com', '$2y$12$IntmpglnwiBYnzV2nyUzWOk9HT6rJrJIlvmF6NNRfQHOXEp.R9GOO')
+    ('Ana Souza', 'ana@teste.com', 'aluno', '$2y$12$IntmpglnwiBYnzV2nyUzWOk9HT6rJrJIlvmF6NNRfQHOXEp.R9GOO'),
+    ('João Lima', 'joao@teste.com', 'aluno', '$2y$12$IntmpglnwiBYnzV2nyUzWOk9HT6rJrJIlvmF6NNRfQHOXEp.R9GOO')
 ON DUPLICATE KEY UPDATE
     nome = VALUES(nome),
+    perfil = VALUES(perfil),
     senha_hash = VALUES(senha_hash);
 
 SET @ana := (SELECT id FROM usuarios WHERE email = 'ana@teste.com');

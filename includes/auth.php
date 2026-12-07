@@ -35,6 +35,21 @@ function require_login(): void
     }
 }
 
+function usuario_admin(): bool
+{
+    return usuario_logado() && (usuario_atual()['perfil'] ?? '') === 'admin';
+}
+
+function require_admin(): void
+{
+    require_login();
+
+    if (!usuario_admin()) {
+        definir_flash('erro', 'Acesso restrito a administradores.');
+        redirecionar('dashboard.php');
+    }
+}
+
 function exigir_login_api(): void
 {
     if (!usuario_logado()) {
@@ -66,6 +81,7 @@ function entrar_usuario(array $usuario): void
         'id' => (int) $usuario['id'],
         'nome' => (string) $usuario['nome'],
         'email' => (string) $usuario['email'],
+        'perfil' => (string) ($usuario['perfil'] ?? 'aluno'),
     ];
 }
 

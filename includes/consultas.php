@@ -4,7 +4,7 @@ require_once __DIR__ . '/funcoes.php';
 
 function buscar_usuario_por_email(PDO $pdo, string $email): ?array
 {
-    $consulta = $pdo->prepare('SELECT id, nome, email, senha_hash FROM usuarios WHERE email = :email LIMIT 1');
+    $consulta = $pdo->prepare('SELECT id, nome, email, perfil, senha_hash FROM usuarios WHERE email = :email LIMIT 1');
     $consulta->execute([':email' => $email]);
     $usuario = $consulta->fetch();
 
@@ -17,6 +17,36 @@ function email_em_uso(PDO $pdo, string $email): bool
     $consulta->execute([':email' => $email]);
 
     return $consulta->fetchColumn() !== false;
+}
+
+function listar_usuarios(): array
+{
+    $consulta = conexao()->prepare(
+        'SELECT u.id, u.nome, u.email, u.perfil, u.criado_em,
+                COUNT(DISTINCT m.id) AS total_materias,
+                COUNT(q.id) AS total_questoes
+         FROM usuarios u
+         LEFT JOIN materias m ON m.usuario_id = u.id
+         LEFT JOIN questoes q ON q.materia_id = m.id
+         GROUP BY u.id, u.nome, u.email, u.perfil, u.criado_em
+         ORDER BY u.criado_em DESC, u.id DESC'
+    );
+    $consulta->execute();
+
+    $usuarios = [];
+    foreach ($consulta->fetchAll() as $linha) {
+        $usuarios[] = [
+            'id' => (int) $linha['id'],
+            'nome' => $linha['nome'],
+            'email' => $linha['email'],
+            'perfil' => $linha['perfil'],
+            'total_materias' => (int) $linha['total_materias'],
+            'total_questoes' => (int) $linha['total_questoes'],
+            'cadastro' => formatar_data_completa($linha['criado_em']),
+        ];
+    }
+
+    return $usuarios;
 }
 
 function buscar_materias(int $usuario_id): array

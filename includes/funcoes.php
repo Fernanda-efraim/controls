@@ -71,6 +71,13 @@ function formatar_data(string $data): string
     return $timestamp === false ? '' : date('d/m', $timestamp);
 }
 
+function formatar_data_completa(string $data): string
+{
+    $timestamp = strtotime($data);
+
+    return $timestamp === false ? '' : date('d/m/Y', $timestamp);
+}
+
 function valor_post(string $campo): string
 {
     return is_string($_POST[$campo] ?? null) ? trim($_POST[$campo]) : '';
