@@ -83,54 +83,73 @@ function valor_post(string $campo): string
     return is_string($_POST[$campo] ?? null) ? trim($_POST[$campo]) : '';
 }
 
-function filtros_questoes(array $origem): array
-{
-    $materia = filter_var($origem['materia'] ?? 0, FILTER_VALIDATE_INT, [
-        'options' => ['min_range' => 0],
-    ]);
-
-    $periodo = (string) ($origem['periodo'] ?? 'tudo');
-    if (!in_array($periodo, ['7dias', 'mes', 'tudo'], true)) {
-        $periodo = 'tudo';
-    }
-
-    $ordem = (string) ($origem['ordem'] ?? 'recentes');
-    if (!in_array($ordem, ['recentes', 'antigas'], true)) {
-        $ordem = 'recentes';
-    }
-
-    return [
-        'materia' => $materia === false ? 0 : (int) $materia,
-        'periodo' => $periodo,
-        'ordem' => $ordem,
-    ];
-}
-
 function condicao_periodo(string $periodo): ?string
 {
     return match ($periodo) {
-        '7dias' => 'q.criado_em >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)',
-        'mes' => 'q.criado_em >= DATE_FORMAT(CURDATE(), "%Y-%m-01")',
+        '7dias' => 'q.data_registro >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)',
+        'mes' => 'q.data_registro >= DATE_FORMAT(CURDATE(), "%Y-%m-01")',
         default => null,
+    };
+}
+
+function data_valida(string $data): bool
+{
+    $valor = DateTime::createFromFormat('Y-m-d', $data);
+
+    return $valor !== false && $valor->format('Y-m-d') === $data;
+}
+
+function rotulo_status_plano(string $status): string
+{
+    return match ($status) {
+        'ativo' => 'Ativo',
+        'concluido' => 'Concluído',
+        'arquivado' => 'Arquivado',
+        default => 'Rascunho',
+    };
+}
+
+function classe_status_plano(string $status): string
+{
+    return match ($status) {
+        'ativo' => 'selo-azul',
+        'concluido' => 'selo-acerto',
+        'arquivado' => 'selo-neutro',
+        default => 'selo-neutro',
+    };
+}
+
+function rotulo_status_item(string $status): string
+{
+    return match ($status) {
+        'concluido' => 'Concluído',
+        'cancelado' => 'Cancelado',
+        default => 'Pendente',
+    };
+}
+
+function classe_status_item(string $status): string
+{
+    return match ($status) {
+        'concluido' => 'selo-acerto',
+        'cancelado' => 'selo-erro',
+        default => 'selo-azul',
+    };
+}
+
+function transicoes_plano(string $status): array
+{
+    return match ($status) {
+        'rascunho' => ['ativo'],
+        'ativo' => ['concluido', 'arquivado'],
+        'concluido' => ['arquivado'],
+        default => [],
     };
 }
 
 function texto_plural(int $quantidade, string $singular, string $plural): string
 {
     return $quantidade === 1 ? $singular : $plural;
-}
-
-function mensagem_confirmacao_materia(string $nome, int $quantidade): string
-{
-    if ($quantidade === 0) {
-        return "Excluir '" . $nome . "'? Nenhuma questão está vinculada.";
-    }
-
-    if ($quantidade === 1) {
-        return "Excluir '" . $nome . "'? A 1 questão vinculada também será excluída.";
-    }
-
-    return "Excluir '" . $nome . "'? As " . $quantidade . ' questões vinculadas também serão excluídas.';
 }
 
 function responder_json(array $dados, int $status = 200): never
