@@ -38,6 +38,7 @@ controls/
 ├── dashboard.php             # lista + estatísticas + filtros
 ├── materias.php              # criar / listar / excluir matérias
 ├── questao.php               # formulário de registro de questão
+├── usuarios.php              # lista de cadastros (somente administrador)
 ├── api/
 │   ├── dashboard.php         # JSON: lista + estatísticas (matéria, período, ordem)
 │   └── excluir-questao.php   # JSON: exclui (POST + CSRF) e devolve estatísticas
@@ -45,7 +46,7 @@ controls/
 │   ├── config.example.php    # modelo de configuração (versionado)
 │   ├── config.php            # credenciais reais (fora do git)
 │   ├── db.php                # conexão PDO
-│   ├── auth.php              # session_start, require_login, CSRF
+│   ├── auth.php              # session_start, require_login, require_admin, CSRF
 │   ├── funcoes.php           # e(), redirecionar(), helpers de período
 │   ├── consultas.php         # consultas PDO de usuário, matérias, questões e estatísticas
 │   ├── head.php              # <head>, CSS e cabeçalho comum
@@ -58,7 +59,7 @@ controls/
 │   └── telas/                # imagens de referência do DESIGN.md (não usadas pelo app)
 ├── sql/
 │   ├── schema.sql
-│   └── seed.sql              # 2 usuários de teste + matérias (opcional)
+│   └── seed.sql              # usuário padrão + 2 contas de teste + matérias
 ├── AGENTS.md
 ├── PLANO.md
 ├── NAVEGACAO.md
@@ -84,6 +85,7 @@ Regras:
 - Toda saída HTML passa por `e()` de `includes/funcoes.php`.
 - Criar/excluir somente via `POST`, nunca via `GET`.
 - Página interna começa com `require_login()`.
+- A área administrativa começa com `require_admin()`.
 - Redirecionar com `header('Location: ...'); exit;`.
 
 ### SQL
@@ -121,11 +123,11 @@ Regras:
 
 | Tabela | Colunas | Regras |
 |---|---|---|
-| `usuarios` | `id`, `nome`, `email` (UNIQUE), `senha_hash`, `criado_em` | senha com `password_hash`; email único |
+| `usuarios` | `id`, `nome`, `email` (UNIQUE), `perfil`, `senha_hash`, `criado_em` | `perfil` `aluno` ou `admin`; senha com `password_hash`; email único |
 | `materias` | `id`, `usuario_id` (FK), `nome`, `criado_em` | UNIQUE(`usuario_id`, `nome`); FK para `usuarios` |
 | `questoes` | `id`, `materia_id` (FK), `assunto`, `acertou` TINYINT(1), `criado_em` | FK `ON DELETE CASCADE`; índice em `criado_em` |
 
-- Setup: importar `sql/schema.sql` no phpMyAdmin; `sql/seed.sql` (opcional) cria as contas de demonstração.
+- Setup: importar `sql/schema.sql` no phpMyAdmin; `sql/seed.sql` cria o usuário padrão e as contas de demonstração.
 - Alterar o schema exige atualizar `sql/schema.sql`, `PLANO.md` e o PRODUCT.md.
 
 ## 7. Procedimento de testes
@@ -135,7 +137,7 @@ Sem framework de teste; verificação manual guiada.
 **Preparação**
 1. Iniciar Apache e MySQL no painel do XAMPP.
 2. Importar `sql/schema.sql` no phpMyAdmin.
-3. Opcional: importar `sql/seed.sql` para as contas de demonstração.
+3. Importar `sql/seed.sql` para o usuário padrão e as contas de demonstração.
 4. Configurar `includes/config.php` a partir do exemplo.
 5. Acessar `http://localhost/controls/`.
 
@@ -162,6 +164,7 @@ Sem framework de teste; verificação manual guiada.
 - Inserir `<script>alert(1)</script>` como assunto e conferir que aparece como texto.
 - Enviar POST sem token CSRF e conferir que é recusado.
 - Abrir `dashboard.php` sem sessão.
+- Abrir `usuarios.php` como aluno e conferir o redirecionamento para o dashboard.
 
 **Logs**
 - Erros PHP: `C:\xampp\apache\logs\error.log`.

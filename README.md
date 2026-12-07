@@ -5,6 +5,7 @@ Sistema simples para registrar acertos e erros por matéria e acompanhar o desem
 ## Funcionalidades
 
 - Cadastro, login e logout com sessão e senha protegida (`password_hash`).
+- Área do administrador com a lista de usuários cadastrados, perfil, data de cadastro e totais.
 - Matérias por usuário: criar, listar e excluir (com confirmação e exclusão em cascata).
 - Registro de questão com matéria, assunto, acertou/errou e data automática.
 - Dashboard com filtros por matéria, período (7 dias, mês atual, tudo) e ordem, atualizados via `fetch` sem recarregar.
@@ -39,9 +40,9 @@ Atalho: os comandos de preparação do banco estão em [COMANDOS.md](COMANDOS.md
 
 Criado ao importar `sql/seed.sql`:
 
-| Conta | Senha |
-|---|---|
-| `admin@controle.com.br` | `Contr013` |
+| Conta | Senha | Perfil |
+|---|---|---|
+| `admin@controle.com.br` | `Contr013` | Administrador |
 
 ## Contas de demonstração
 
@@ -63,6 +64,7 @@ controls/
 ├── dashboard.php           # filtros, estatísticas e registros
 ├── materias.php            # criar, listar e excluir matérias
 ├── questao.php             # registrar questão
+├── usuarios.php            # lista de cadastros (somente administrador)
 ├── api/                    # JSON de dashboard e exclusão
 ├── includes/               # conexão, sessão, consultas e layout
 ├── assets/                 # CSS (FlyonUI + estilo próprio) e JS
@@ -77,6 +79,7 @@ controls/
 - CSRF obrigatório em todos os POSTs.
 - Saída HTML escapada com `e()`; dados do usuário no JS entram via `textContent`.
 - Sessão com cookie `HttpOnly`, `SameSite=Lax` e regeneração de ID no login.
+- Página `usuarios.php` exige perfil `admin`; aluno autenticado é redirecionado ao dashboard.
 
 ## Testes manuais
 
@@ -85,8 +88,9 @@ controls/
 3. Teste cadastro, login, logout, criação/exclusão de matérias e registro de questões.
 4. No dashboard, altere matéria/período/ordem e confirme que números e lista mudam sem recarregar.
 5. Entre com as duas contas de teste e confirme o isolamento dos dados.
-6. Confira 360 px e 1280 px no DevTools, sem rolagem horizontal.
-7. Tente excluir questão de outro usuário, enviar POST sem CSRF e inserir `<script>` em um assunto.
+6. Entre como administrador e abra “Usuários”; depois entre como Ana e confirme que a página é bloqueada.
+7. Confira 360 px e 1280 px no DevTools, sem rolagem horizontal.
+8. Tente excluir questão de outro usuário, enviar POST sem CSRF e inserir `<script>` em um assunto.
 
 ## Observações
 

@@ -64,6 +64,7 @@ Entrelinha 1.5; textos de apoio com `--cor-texto-suave`.
 
 - Container centralizado, largura máxima de 960 px, com 16 px de margem no celular e 24 px no computador.
 - Cabeçalho fixo no topo da página (não fixo na tela): nome do app à esquerda; navegação e Sair à direita; quebra em duas linhas no celular.
+- Administradores veem também o link “Usuários” no cabeçalho.
 - Breakpoints: até 639 px (celular), 640–959 px (tablet), 960 px ou mais (computador).
 
 **Wireframe — celular (dashboard)**
@@ -242,6 +243,16 @@ Cartão único, largura máxima de 400 px, centralizado; botão em largura total
 - Erro de credencial: alerta "Email ou senha inválidos." acima dos campos; o email digitado permanece.
 - Carregando: botão "Entrando..." desabilitado (opacidade 0.6).
 - Sucesso: redireciona ao dashboard, sem tela intermediária.
+
+**Padrão das telas de acesso (login e cadastro)**
+
+- Fundo da página, marca centralizada com símbolo azul, nome e frase; sem cabeçalho de navegação.
+- Cartão branco de até 400 px, centralizado; no celular ocupa a largura disponível com 16 px de margem.
+- Rótulo acima do campo, altura mínima de 44 px, foco azul visível e erro em vermelho logo abaixo do campo (`aria-invalid` + `role="alert"`).
+- Senha com botão "Mostrar/Ocultar"; cadastro com contador `0/100` no nome e dica de mínimo de 6 caracteres.
+- Botão principal em largura total; link secundário centralizado ("Criar conta" ou "Já tenho conta").
+- Alertas de sucesso, aviso e erro no topo do cartão; login com atalho clicável para a conta de demonstração.
+- Próximas páginas de acesso devem reutilizar `acesso`, `cartao-acesso`, `campo`, `label-text`, `input`, `btn-primary`, `erro-campo` e `alerta-*`.
 
 **Entrada — `index.php`**
 

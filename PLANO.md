@@ -30,7 +30,7 @@ Arquivos: pastas `includes/`, `api/`, `assets/css/`, `assets/js/`, `sql/`; `incl
 
 Arquivos: `sql/schema.sql`, opcional `sql/seed.sql`.
 
-- [x] Criar `usuarios`, `materias` e `questoes` com FKs, UNIQUE(`usuario_id`, `nome`) e índice em `questoes.criado_em`.
+- [x] Criar `usuarios`, `materias` e `questoes` com FKs, UNIQUE(`usuario_id`, `nome`) e índice em `questoes.criado_em`; `usuarios.perfil` (`aluno`/`admin`) define o acesso administrativo.
 - [x] Verificação: importar no phpMyAdmin → 3 tabelas; matéria duplicada do mesmo usuário é recusada; excluir matéria com questões remove as questões (cascade).
 
 ## Etapa 3 — Cadastro (F1)
@@ -103,3 +103,11 @@ Arquivos: `README.md`, ajustes finais.
 
 - [x] Revisar SQLi, XSS, CSRF e posse; testar com dois usuários; percorrer os critérios de aceitação do PRODUCT.md; documentar no README como rodar o projeto.
 - [x] Verificação: F1–F9 marcados; dois usuários isolados; dados persistem após recarregar/relogar; funciona em celular e desktop.
+
+## Etapa 13 — Área do administrador
+
+Arquivos: `usuarios.php`, `includes/auth.php`, `includes/consultas.php`, `includes/head.php`, `assets/css/estilo.css`.
+
+- [x] Perfil `admin` no usuário padrão; `require_admin()` protege a página e o link “Usuários” aparece só para administradores.
+- [x] Lista de cadastros com nome, email, perfil, data de cadastro e totais de matérias/questões; tabela no desktop e cartões em 360 px.
+- [x] Verificação: admin vê os três cadastros; aluno é redirecionado com aviso; sem sessão volta ao login; 360 px e 1280 px sem rolagem horizontal.

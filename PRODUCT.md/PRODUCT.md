@@ -66,3 +66,5 @@ O sistema resolve isso permitindo que o aluno **cadastre suas próprias matéria
 - Gráfico (fica como opcional, se sobrar tempo)
 
 ### 3.4 Estrutura de dados (MySQL — 3 tabelas)
+
+- `usuarios`: `perfil` (`aluno` ou `admin`) define o acesso à área administrativa de cadastros.

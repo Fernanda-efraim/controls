@@ -20,6 +20,7 @@ Documento derivado do MVP (F1–F9 do `PRODUCT.md`). Define as telas, o fluxo pr
 | Dashboard | `dashboard.php` | Logado | Ver registros + estatísticas + filtros |
 | Matérias | `materias.php` | Logado | Criar, listar em tabela com conteúdos e excluir matérias |
 | Registrar questão | `questao.php` | Logado | Registrar acerto/erro |
+| Usuários | `usuarios.php` | Admin | Ver cadastros, perfis e totais |
 | Sair | `logout.php` | Logado | Encerrar sessão (ação, sem tela) |
 
 ## 3. Fluxo principal
@@ -298,7 +299,7 @@ Fluxo resumido:
 
 ## 5. Padrões transversais
 
-- **Cabeçalho comum**: nome do app, navegação (Dashboard, Matérias, Nova questão) e Sair; em telas internas menores, link Voltar.
+- **Cabeçalho comum**: nome do app, navegação (Dashboard, Matérias, Nova questão), link Usuários apenas para administrador e Sair; em telas internas menores, link Voltar.
 - **Mensagens de sessão (flash)**: exibidas uma única vez na página seguinte (cadastro, logout, registro, exclusão de matéria).
 - **Toasts**: usados em ações `fetch` (excluir questão), com duração de 4 segundos e anúncio para leitores de tela.
 - **Validação**: no envio e no `blur`; a mensagem do servidor prevalece sobre a do cliente.

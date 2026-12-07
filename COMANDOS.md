@@ -31,6 +31,17 @@ Depois:
 3. Entre com:
    - Email: `admin@controle.com.br`
    - Senha: `Contr013`
+4. Com o usuário padrão, abra `http://localhost/controls/usuarios.php`.
+
+## Atualizar banco já existente
+
+Se o banco `controle` foi criado antes do perfil de administrador, adicione a coluna uma única vez:
+
+```bash
+"C:/xampp/mysql/bin/mysql.exe" -u root -e "USE controle; ALTER TABLE usuarios ADD COLUMN perfil VARCHAR(20) NOT NULL DEFAULT 'aluno' AFTER email; UPDATE usuarios SET perfil = 'admin' WHERE email = 'admin@controle.com.br';"
+```
+
+Depois importe o seed atualizado para gravar o perfil do usuário padrão.
 
 ## MySQL com senha no root
 
