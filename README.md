@@ -31,6 +31,8 @@ PHP 8 nativo, MySQL/MariaDB (XAMPP), HTML5, CSS3 e JavaScript ES6. Sem framework
 5. Importe `sql/seed.sql` para criar o usuário padrão, as contas de demonstração e os dados.
 6. Acesse `http://localhost/controls/`.
 
+Atalho: os comandos de preparação do banco estão em [COMANDOS.md](COMANDOS.md).
+
 `includes/config.php` contém credenciais locais e não é versionado. Nunca faça commit dele, de logs ou de dumps com dados reais.
 
 ## Usuário padrão
