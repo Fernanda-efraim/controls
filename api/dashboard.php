@@ -10,10 +10,10 @@ $filtros = filtros_questoes($_GET);
 try {
     $registros = buscar_questoes($usuario_id, $filtros);
     $estatisticas = estatisticas_gerais($usuario_id, $filtros);
-    $por_materia = estatisticas_por_materia($usuario_id, $filtros['periodo']);
+    $por_area = estatisticas_por_area($usuario_id, $filtros['periodo']);
     $por_assunto = estatisticas_por_assunto($usuario_id, $filtros);
     $total_geral = total_questoes_usuario($usuario_id);
-    $materias = buscar_materias($usuario_id);
+    $areas = listar_areas();
 } catch (Throwable $excecao) {
     error_log('EnemFlow: falha ao carregar o dashboard: ' . $excecao->getMessage());
     responder_json(['erro' => 'Não foi possível carregar os dados. Tente novamente.'], 500);
@@ -21,10 +21,10 @@ try {
 
 responder_json([
     'estatisticas' => $estatisticas,
-    'por_materia' => $por_materia,
+    'por_area' => $por_area,
     'por_assunto' => $por_assunto,
     'registros' => $registros,
     'filtros' => $filtros,
     'total_geral' => $total_geral,
-    'tem_materias' => $materias !== [],
+    'areas' => $areas,
 ]);

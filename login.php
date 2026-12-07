@@ -57,6 +57,10 @@ require __DIR__ . '/includes/head.php';
 
             <?php renderizar_flash(); ?>
 
+            <?php if (($_GET['conta'] ?? '') === 'excluida'): ?>
+                <div class="alert alerta-sucesso" role="status">Conta excluída com sucesso.</div>
+            <?php endif; ?>
+
             <?php if (isset($erros['geral'])): ?>
                 <div class="alert alerta-erro" role="alert"><?= e($erros['geral']) ?></div>
             <?php endif; ?>

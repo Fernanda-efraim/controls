@@ -25,8 +25,11 @@ $auth = $auth ?? false;
             </a>
             <nav class="navegacao" aria-label="Navegação principal">
                 <a href="dashboard.php" class="<?= $pagina === 'dashboard' ? 'ativo' : '' ?>"<?= $pagina === 'dashboard' ? ' aria-current="page"' : '' ?>>Dashboard</a>
-                <a href="materias.php" class="<?= $pagina === 'materias' ? 'ativo' : '' ?>"<?= $pagina === 'materias' ? ' aria-current="page"' : '' ?>>Matérias</a>
+                <a href="materias.php" class="<?= $pagina === 'materias' ? 'ativo' : '' ?>"<?= $pagina === 'materias' ? ' aria-current="page"' : '' ?>>Áreas</a>
                 <a href="questao.php" class="link-nova"<?= $pagina === 'questao' ? ' aria-current="page"' : '' ?>>+ Nova questão</a>
+                <a href="planos.php" class="<?= $pagina === 'planos' ? 'ativo' : '' ?>"<?= $pagina === 'planos' ? ' aria-current="page"' : '' ?>>Planos</a>
+                <a href="redacoes.php" class="<?= $pagina === 'redacoes' ? 'ativo' : '' ?>"<?= $pagina === 'redacoes' ? ' aria-current="page"' : '' ?>>Redações</a>
+                <a href="conta.php" class="<?= $pagina === 'conta' ? 'ativo' : '' ?>"<?= $pagina === 'conta' ? ' aria-current="page"' : '' ?>>Conta</a>
                 <?php if (usuario_admin()): ?>
                     <a href="usuarios.php" class="<?= $pagina === 'usuarios' ? 'ativo' : '' ?>"<?= $pagina === 'usuarios' ? ' aria-current="page"' : '' ?>>Usuários</a>
                 <?php endif; ?>

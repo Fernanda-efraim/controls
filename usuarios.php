@@ -7,16 +7,16 @@ require_admin();
 $usuarios = listar_usuarios();
 $total_usuarios = count($usuarios);
 $total_admins = 0;
-$total_materias = 0;
 $total_questoes = 0;
+$total_redacoes = 0;
 
 foreach ($usuarios as $usuario) {
     if ($usuario['perfil'] === 'admin') {
         $total_admins++;
     }
 
-    $total_materias += $usuario['total_materias'];
     $total_questoes += $usuario['total_questoes'];
+    $total_redacoes += $usuario['total_redacoes'];
 }
 
 $titulo = 'Usuários';
@@ -27,7 +27,7 @@ require __DIR__ . '/includes/head.php';
     <div class="cabecalho-pagina">
         <div>
             <h1>Usuários cadastrados</h1>
-            <p class="texto-apoio">Contas registradas no EnemFlow, com data de cadastro e totais de matérias e questões.</p>
+            <p class="texto-apoio">Contas registradas no EnemFlow, com data de cadastro e totais de planos, questões e redações.</p>
         </div>
         <p class="data-hoje">Atualizado em <?= e(date('d/m/Y')) ?></p>
     </div>
@@ -42,12 +42,12 @@ require __DIR__ . '/includes/head.php';
             <p class="estatistica-valor"><?= $total_admins ?></p>
         </article>
         <article class="card estatistica">
-            <p class="estatistica-rotulo">Matérias</p>
-            <p class="estatistica-valor"><?= $total_materias ?></p>
-        </article>
-        <article class="card estatistica">
             <p class="estatistica-rotulo">Questões</p>
             <p class="estatistica-valor"><?= $total_questoes ?></p>
+        </article>
+        <article class="card estatistica">
+            <p class="estatistica-rotulo">Redações</p>
+            <p class="estatistica-valor"><?= $total_redacoes ?></p>
         </article>
     </section>
 
@@ -73,8 +73,9 @@ require __DIR__ . '/includes/head.php';
                             <th scope="col">Nome</th>
                             <th scope="col">Email</th>
                             <th scope="col">Perfil</th>
-                            <th scope="col" class="numero">Matérias</th>
+                            <th scope="col" class="numero">Planos</th>
                             <th scope="col" class="numero">Questões</th>
+                            <th scope="col" class="numero">Redações</th>
                             <th scope="col">Cadastro</th>
                         </tr>
                     </thead>
@@ -88,8 +89,9 @@ require __DIR__ . '/includes/head.php';
                                         <?= $usuario['perfil'] === 'admin' ? 'Administrador' : 'Aluno' ?>
                                     </span>
                                 </td>
-                                <td class="numero"><?= $usuario['total_materias'] ?></td>
+                                <td class="numero"><?= $usuario['total_planos'] ?></td>
                                 <td class="numero"><?= $usuario['total_questoes'] ?></td>
+                                <td class="numero"><?= $usuario['total_redacoes'] ?></td>
                                 <td><?= e($usuario['cadastro']) ?></td>
                             </tr>
                         <?php endforeach; ?>
@@ -108,8 +110,9 @@ require __DIR__ . '/includes/head.php';
                         </div>
                         <p class="email-usuario"><?= e($usuario['email']) ?></p>
                         <p class="cartao-resumo">
-                            <?= $usuario['total_materias'] ?> <?= texto_plural($usuario['total_materias'], 'matéria', 'matérias') ?>
+                            <?= $usuario['total_planos'] ?> <?= texto_plural($usuario['total_planos'], 'plano', 'planos') ?>
                             · <?= $usuario['total_questoes'] ?> <?= texto_plural($usuario['total_questoes'], 'questão', 'questões') ?>
+                            · <?= $usuario['total_redacoes'] ?> <?= texto_plural($usuario['total_redacoes'], 'redação', 'redações') ?>
                         </p>
                         <p class="texto-apoio">Cadastro em <?= e($usuario['cadastro']) ?></p>
                     </article>
