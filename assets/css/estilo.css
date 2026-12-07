@@ -832,6 +832,11 @@ textarea {
     color: var(--cor-aviso-texto);
 }
 
+.selo-neutro {
+    background: #eef4ff;
+    color: var(--cor-texto-suave);
+}
+
 .lista-cabecalho {
     display: none;
 }
@@ -963,6 +968,13 @@ textarea {
     margin-top: 2px;
     color: var(--cor-texto-suave);
     font-size: 12px;
+}
+
+.email-usuario {
+    margin: 6px 0 0;
+    color: var(--cor-texto-suave);
+    font-size: 14px;
+    overflow-wrap: anywhere;
 }
 
 .acoes-tabela {

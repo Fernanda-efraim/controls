@@ -27,6 +27,9 @@ $auth = $auth ?? false;
                 <a href="dashboard.php" class="<?= $pagina === 'dashboard' ? 'ativo' : '' ?>"<?= $pagina === 'dashboard' ? ' aria-current="page"' : '' ?>>Dashboard</a>
                 <a href="materias.php" class="<?= $pagina === 'materias' ? 'ativo' : '' ?>"<?= $pagina === 'materias' ? ' aria-current="page"' : '' ?>>Matérias</a>
                 <a href="questao.php" class="link-nova"<?= $pagina === 'questao' ? ' aria-current="page"' : '' ?>>+ Nova questão</a>
+                <?php if (usuario_admin()): ?>
+                    <a href="usuarios.php" class="<?= $pagina === 'usuarios' ? 'ativo' : '' ?>"<?= $pagina === 'usuarios' ? ' aria-current="page"' : '' ?>>Usuários</a>
+                <?php endif; ?>
                 <a href="logout.php" class="link-sair">Sair</a>
             </nav>
         </div>
