@@ -2,13 +2,30 @@
     'use strict';
 
     var mapaErros = {
+        nome: 'erro-nome',
         email: 'erro-email',
         senha: 'erro-senha',
-        nome: 'erro-nome',
-        materia_id: 'erro-materia',
+        area_id: 'erro-area',
+        edicao_id: 'erro-edicao',
         assunto: 'erro-assunto',
-        acertou: 'erro-acertou'
+        data_registro: 'erro-data-registro',
+        acertou: 'erro-acertou',
+        data_inicio: 'erro-data-inicio',
+        data_fim: 'erro-data-fim',
+        data_prevista: 'erro-data-prevista',
+        duracao_prevista: 'erro-duracao',
+        tema: 'erro-tema',
+        competencia_1: 'erro-competencias',
+        competencia_2: 'erro-competencias',
+        competencia_3: 'erro-competencias',
+        competencia_4: 'erro-competencias',
+        competencia_5: 'erro-competencias',
+        senha_atual: 'erro-senha-atual',
+        nova_senha: 'erro-nova-senha',
+        confirmar_senha: 'erro-confirmar-senha'
     };
+
+    var competencias = ['competencia_1', 'competencia_2', 'competencia_3', 'competencia_4', 'competencia_5'];
 
     function elemento(tag, classe, texto) {
         var item = document.createElement(tag);
@@ -32,12 +49,29 @@
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
     }
 
-    function aplicarErro(form, nome, mensagem) {
-        var campos = form.querySelectorAll('[name="' + nome + '"]');
+    function dataValida(valor) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+            return false;
+        }
 
-        campos.forEach(function (campo) {
-            campo.classList.add('campo-invalido');
-            campo.setAttribute('aria-invalid', 'true');
+        var partes = valor.split('-').map(Number);
+        var data = new Date(partes[0], partes[1] - 1, partes[2]);
+
+        return data.getFullYear() === partes[0]
+            && data.getMonth() === partes[1] - 1
+            && data.getDate() === partes[2];
+    }
+
+    function nomesDoErro(nome) {
+        return competencias.indexOf(nome) !== -1 ? competencias : [nome];
+    }
+
+    function aplicarErro(form, nome, mensagem) {
+        nomesDoErro(nome).forEach(function (campoNome) {
+            form.querySelectorAll('[name="' + campoNome + '"]').forEach(function (campo) {
+                campo.classList.add('campo-invalido');
+                campo.setAttribute('aria-invalid', 'true');
+            });
         });
 
         var alvo = document.getElementById(mapaErros[nome]);
@@ -53,9 +87,11 @@
             return;
         }
 
-        form.querySelectorAll('[name="' + campo.name + '"]').forEach(function (item) {
-            item.classList.remove('campo-invalido');
-            item.removeAttribute('aria-invalid');
+        nomesDoErro(campo.name).forEach(function (campoNome) {
+            form.querySelectorAll('[name="' + campoNome + '"]').forEach(function (item) {
+                item.classList.remove('campo-invalido');
+                item.removeAttribute('aria-invalid');
+            });
         });
 
         var alvo = document.getElementById(mapaErros[campo.name]);
@@ -68,35 +104,27 @@
 
     function mensagemDoCampo(form, nome) {
         var tipo = form.getAttribute('data-validar');
+        var campo = form.querySelector('[name="' + nome + '"]');
 
-        if (nome === 'nome' && tipo === 'cadastro') {
-            var nomeCompleto = form.querySelector('[name="nome"]').value.trim();
+        if (!campo) {
+            return '';
+        }
+
+        if (nome === 'nome') {
+            var nomeCompleto = campo.value.trim();
             var tamanhoNome = tamanhoTexto(nomeCompleto);
 
             if (nomeCompleto === '') {
-                return 'Informe seu nome.';
+                return tipo === 'plano' ? 'Informe o nome do plano.' : 'Informe seu nome.';
             }
 
             return tamanhoNome < 2 || tamanhoNome > 100
-                ? 'O nome deve ter entre 2 e 100 caracteres.'
+                ? 'Use entre 2 e 100 caracteres.'
                 : '';
         }
 
-        if (nome === 'nome' && tipo === 'materia') {
-            var nomeMateria = form.querySelector('[name="nome"]').value.trim();
-            var tamanhoMateria = tamanhoTexto(nomeMateria);
-
-            if (nomeMateria === '') {
-                return 'Informe o nome da matéria.';
-            }
-
-            return tamanhoMateria < 2 || tamanhoMateria > 50
-                ? 'O nome deve ter entre 2 e 50 caracteres.'
-                : '';
-        }
-
-        if (nome === 'email' && (tipo === 'login' || tipo === 'cadastro')) {
-            var email = form.querySelector('[name="email"]').value.trim();
+        if (nome === 'email' && (tipo === 'login' || tipo === 'cadastro' || tipo === 'perfil')) {
+            var email = campo.value.trim();
 
             if (email === '') {
                 return 'Informe seu email.';
@@ -106,7 +134,7 @@
         }
 
         if (nome === 'senha' && (tipo === 'login' || tipo === 'cadastro')) {
-            var senha = form.querySelector('[name="senha"]').value;
+            var senha = campo.value;
 
             if (senha === '') {
                 return 'Informe sua senha.';
@@ -117,13 +145,16 @@
                 : '';
         }
 
-        if (nome === 'materia_id' && tipo === 'questao') {
-            var materia = form.querySelector('[name="materia_id"]');
-            return materia.value === '0' ? 'Escolha a matéria.' : '';
+        if (nome === 'area_id') {
+            return campo.value === '0' ? 'Escolha a área do ENEM.' : '';
         }
 
-        if (nome === 'assunto' && tipo === 'questao') {
-            var assunto = form.querySelector('[name="assunto"]').value.trim();
+        if (nome === 'edicao_id' && tipo === 'plano') {
+            return campo.value === '0' ? 'Escolha a edição do ENEM.' : '';
+        }
+
+        if (nome === 'assunto') {
+            var assunto = campo.value.trim();
             var tamanhoAssunto = tamanhoTexto(assunto);
 
             if (assunto === '') {
@@ -135,10 +166,110 @@
                 : '';
         }
 
+        if (nome === 'data_registro' || nome === 'data_prevista') {
+            if (campo.value === '') {
+                return 'Informe uma data.';
+            }
+
+            return dataValida(campo.value) ? '' : 'Informe uma data válida.';
+        }
+
+        if (nome === 'data_inicio') {
+            if (campo.value === '') {
+                return 'Informe a data de início.';
+            }
+
+            return dataValida(campo.value) ? '' : 'Informe uma data válida.';
+        }
+
+        if (nome === 'data_fim') {
+            if (campo.value === '') {
+                return '';
+            }
+
+            if (!dataValida(campo.value)) {
+                return 'Informe uma data válida.';
+            }
+
+            var inicio = form.querySelector('[name="data_inicio"]');
+
+            if (inicio && inicio.value !== '' && campo.value < inicio.value) {
+                return 'A data final não pode ser anterior à data de início.';
+            }
+
+            return '';
+        }
+
+        if (nome === 'duracao_prevista') {
+            if (campo.value === '') {
+                return '';
+            }
+
+            var duracao = Number(campo.value);
+
+            return Number.isInteger(duracao) && duracao >= 1 && duracao <= 1440
+                ? ''
+                : 'Informe a duração em minutos (1 a 1440).';
+        }
+
         if (nome === 'acertou' && tipo === 'questao') {
             return form.querySelector('[name="acertou"]:checked')
                 ? ''
                 : 'Marque se acertou ou errou.';
+        }
+
+        if (nome === 'tema') {
+            var tema = campo.value.trim();
+            var tamanhoTema = tamanhoTexto(tema);
+
+            if (tema === '') {
+                return 'Informe o tema da redação.';
+            }
+
+            return tamanhoTema < 2 || tamanhoTema > 200
+                ? 'O tema deve ter entre 2 e 200 caracteres.'
+                : '';
+        }
+
+        if (competencias.indexOf(nome) !== -1) {
+            var invalida = competencias.some(function (competencia) {
+                var item = form.querySelector('[name="' + competencia + '"]');
+                var valor = item ? Number(item.value) : NaN;
+
+                return item === null
+                    || item.value.trim() === ''
+                    || !Number.isInteger(valor)
+                    || valor < 0
+                    || valor > 200;
+            });
+
+            return invalida ? 'Informe as cinco competências com notas de 0 a 200.' : '';
+        }
+
+        if (nome === 'senha_atual') {
+            return campo.value === '' ? 'Informe sua senha atual.' : '';
+        }
+
+        if (nome === 'nova_senha') {
+            if (campo.value === '') {
+                return 'Informe a nova senha.';
+            }
+
+            return campo.value.length < 6
+                ? 'A nova senha deve ter pelo menos 6 caracteres.'
+                : '';
+        }
+
+        if (nome === 'confirmar_senha') {
+            var novaSenha = form.querySelector('[name="nova_senha"]');
+
+            if (campo.value === '') {
+                return 'Confirme a nova senha.';
+            }
+
+            return novaSenha && campo.value === novaSenha.value
+                ? ''
+                : 'As senhas não coincidem.';
         }
 
         return '';
@@ -153,12 +284,28 @@
             return ['email', 'senha'];
         }
 
-        if (tipo === 'materia') {
-            return ['nome'];
+        if (tipo === 'questao') {
+            return ['area_id', 'assunto', 'data_registro', 'acertou'];
         }
 
-        if (tipo === 'questao') {
-            return ['materia_id', 'assunto', 'acertou'];
+        if (tipo === 'plano') {
+            return ['edicao_id', 'nome', 'data_inicio', 'data_fim'];
+        }
+
+        if (tipo === 'item') {
+            return ['area_id', 'assunto', 'data_prevista', 'duracao_prevista'];
+        }
+
+        if (tipo === 'redacao') {
+            return ['tema', 'data_registro'].concat(competencias);
+        }
+
+        if (tipo === 'perfil') {
+            return ['nome', 'email'];
+        }
+
+        if (tipo === 'senha') {
+            return ['senha_atual', 'nova_senha', 'confirmar_senha'];
         }
 
         return [];
@@ -186,7 +333,7 @@
     }
 
     function validarCampo(form, campo) {
-        if (!campo || !campo.name) {
+        if (!campo || !campo.name || !mapaErros[campo.name]) {
             return;
         }
 
@@ -231,7 +378,7 @@
             form.addEventListener('focusout', function (evento) {
                 var campo = evento.target;
 
-                if (!campo || !campo.name || campo.disabled || campo.name === 'acertou') {
+                if (!campo || !campo.name || campo.disabled || campo.type === 'radio') {
                     return;
                 }
 
@@ -258,36 +405,6 @@
                         botao.focus();
                     }
                 }
-            });
-        });
-    }
-
-    function configurarConteudos() {
-        document.addEventListener('click', function (evento) {
-            var botao = evento.target.closest('.btn-conteudos');
-
-            if (!botao) {
-                return;
-            }
-
-            var materia = botao.getAttribute('data-materia');
-
-            if (!materia) {
-                return;
-            }
-
-            var aberto = botao.getAttribute('aria-expanded') === 'true';
-            var novoEstado = !aberto;
-
-            document.querySelectorAll('.btn-conteudos[data-materia="' + materia + '"]').forEach(function (outro) {
-                outro.setAttribute('aria-expanded', String(novoEstado));
-                outro.textContent = novoEstado ? 'Ocultar conteúdos' : 'Ver conteúdos';
-            });
-
-            document.querySelectorAll(
-                '.linha-conteudos[data-materia="' + materia + '"], .conteudos-mobile[data-materia="' + materia + '"]'
-            ).forEach(function (regiao) {
-                regiao.hidden = !novoEstado;
             });
         });
     }
@@ -347,11 +464,49 @@
         });
     }
 
+    function configurarBotoesSenha() {
+        document.querySelectorAll('[data-alternar-senha]').forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                var alvo = document.getElementById(botao.getAttribute('data-alternar-senha'));
+
+                if (!alvo) {
+                    return;
+                }
+
+                var visivel = alvo.type === 'text';
+                alvo.type = visivel ? 'password' : 'text';
+                botao.setAttribute('aria-pressed', String(!visivel));
+                botao.textContent = visivel ? 'Mostrar' : 'Ocultar';
+                alvo.focus();
+            });
+        });
+    }
+
     function configurarDicaSenha() {
         var senha = document.getElementById('senha');
         var dica = document.getElementById('dica-senha');
 
         if (!senha || !dica || !document.querySelector('form[data-validar="cadastro"]')) {
+            return;
+        }
+
+        function atualizar() {
+            var valida = senha.value.length >= 6;
+            dica.classList.toggle('dica-ok', valida);
+            dica.textContent = valida
+                ? 'Senha com tamanho válido.'
+                : 'Mínimo de 6 caracteres.';
+        }
+
+        senha.addEventListener('input', atualizar);
+        atualizar();
+    }
+
+    function configurarDicaNovaSenha() {
+        var senha = document.getElementById('nova_senha');
+        var dica = document.getElementById('dica-nova-senha');
+
+        if (!senha || !dica) {
             return;
         }
 
@@ -374,16 +529,40 @@
             return;
         }
 
-        var materia = form.querySelector('[name="materia_id"]');
+        var area = form.querySelector('[name="area_id"]');
         var assunto = form.querySelector('[name="assunto"]');
         var status = document.getElementById('status-resultado');
+        var correta = form.querySelector('[name="resposta_correta"]');
+        var marcada = form.querySelector('[name="resposta_marcada"]');
 
-        if (materia && assunto) {
-            materia.addEventListener('change', function () {
-                if (materia.value !== '0') {
+        if (area && assunto) {
+            area.addEventListener('change', function () {
+                if (area.value !== '0') {
                     assunto.focus();
                 }
             });
+        }
+
+        function sincronizarResultado() {
+            if (!correta || !marcada || correta.value === '' || marcada.value === '') {
+                return;
+            }
+
+            var acertou = correta.value === marcada.value ? '1' : '0';
+            var radio = form.querySelector('[name="acertou"][value="' + acertou + '"]');
+
+            if (radio) {
+                radio.checked = true;
+                radio.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+
+        if (correta) {
+            correta.addEventListener('change', sincronizarResultado);
+        }
+
+        if (marcada) {
+            marcada.addEventListener('change', sincronizarResultado);
         }
 
         if (status) {
@@ -399,42 +578,33 @@
         }
     }
 
-    function configurarAtalhoConteudos() {
-        if (!document.querySelector('.btn-conteudos')) {
+    function configurarRedacao() {
+        var form = document.querySelector('form[data-validar="redacao"]');
+
+        if (!form) {
             return;
         }
 
-        document.addEventListener('keydown', function (evento) {
-            if (evento.key !== 'Escape') {
-                return;
-            }
+        var previa = document.getElementById('nota-total-preview');
 
-            var abertos = Array.from(document.querySelectorAll('.btn-conteudos[aria-expanded="true"]'))
-                .filter(function (botao) {
-                    return botao.offsetParent !== null;
-                });
+        if (!previa) {
+            return;
+        }
 
-            if (abertos.length === 0) {
-                return;
-            }
+        function atualizar() {
+            var total = competencias.reduce(function (soma, nome) {
+                var campo = form.querySelector('[name="' + nome + '"]');
+                var valor = campo ? Number(campo.value) : 0;
 
-            evento.preventDefault();
+                return soma + (Number.isFinite(valor) ? valor : 0);
+            }, 0);
 
-            var materias = new Set();
-            abertos.forEach(function (botao) {
-                materias.add(botao.getAttribute('data-materia'));
-            });
+            previa.textContent = total + ' / 1000';
+        }
 
-            materias.forEach(function (id) {
-                var botao = document.querySelector('.btn-conteudos[data-materia="' + id + '"]');
-
-                if (botao) {
-                    botao.click();
-                }
-            });
-
-            abertos[0].focus();
-        });
+        form.addEventListener('input', atualizar);
+        form.addEventListener('change', atualizar);
+        atualizar();
     }
 
     var temporizadorToast = null;
@@ -495,11 +665,11 @@
             return;
         }
 
-        var filtroMateria = document.getElementById('filtro-materia');
+        var filtroArea = document.getElementById('filtro-area');
         var filtroPeriodo = document.getElementById('filtro-periodo');
         var filtroOrdem = document.getElementById('filtro-ordem');
         var formulario = document.getElementById('filtros-dashboard');
-        var selects = [filtroMateria, filtroPeriodo, filtroOrdem].filter(Boolean);
+        var selects = [filtroArea, filtroPeriodo, filtroOrdem].filter(Boolean);
         var botaoAplicar = formulario ? formulario.querySelector('button[type="submit"]') : null;
         var alerta = document.getElementById('alerta-dashboard');
         var textoAlerta = document.getElementById('texto-alerta-dashboard');
@@ -507,29 +677,28 @@
         var cabecalhoRegistros = document.getElementById('cabecalho-registros');
         var vazioRegistros = document.getElementById('vazio-registros');
         var contagemRegistros = document.getElementById('contagem-registros');
-        var listaPorMateria = document.getElementById('lista-por-materia');
-        var vazioPorMateria = document.getElementById('vazio-por-materia');
+        var listaPorArea = document.getElementById('lista-por-area');
         var listaPorAssunto = document.getElementById('lista-por-assunto');
         var vazioPorAssunto = document.getElementById('vazio-por-assunto');
         var ultimaRequisicao = 0;
         var controlador = null;
 
-        if (listaPorMateria && filtroMateria) {
-            listaPorMateria.addEventListener('click', function (evento) {
-                var item = evento.target.closest('.progresso-materia');
+        if (listaPorArea && filtroArea) {
+            listaPorArea.addEventListener('click', function (evento) {
+                var item = evento.target.closest('.progresso-area');
 
-                if (!item || filtroMateria.disabled) {
+                if (!item || filtroArea.disabled) {
                     return;
                 }
 
-                var materiaId = item.getAttribute('data-materia-id');
+                var areaId = item.getAttribute('data-area-id');
 
-                if (!materiaId) {
+                if (!areaId) {
                     return;
                 }
 
-                filtroMateria.value = filtroMateria.value === materiaId ? '0' : materiaId;
-                filtroMateria.dispatchEvent(new Event('change', { bubbles: true }));
+                filtroArea.value = filtroArea.value === areaId ? '0' : areaId;
+                filtroArea.dispatchEvent(new Event('change', { bubbles: true }));
             });
         }
 
@@ -562,8 +731,8 @@
         function parametros() {
             var params = new URLSearchParams();
 
-            if (filtroMateria) {
-                params.set('materia', filtroMateria.value);
+            if (filtroArea) {
+                params.set('area', filtroArea.value);
             }
             if (filtroPeriodo) {
                 params.set('periodo', filtroPeriodo.value);
@@ -592,98 +761,84 @@
             });
         }
 
-        function mensagemVazia(container, texto, linkTexto, linkHref) {
-            container.textContent = '';
-            container.append(document.createTextNode(texto + ' '));
-
-            if (linkTexto && linkHref) {
-                var link = elemento('a', null, linkTexto);
-                link.href = linkHref;
-                container.append(link);
-                container.append(document.createTextNode('.'));
-            }
-
-            container.hidden = false;
-        }
-
-        function renderizarPorMateria(materias, temMaterias) {
-            listaPorMateria.textContent = '';
-
-            if (materias.length === 0) {
-                mensagemVazia(
-                    vazioPorMateria,
-                    temMaterias ? 'Nenhum registro no período.' : 'Nenhuma matéria registrada ainda.',
-                    temMaterias ? 'Ver matérias' : 'Criar matéria',
-                    'materias.php'
-                );
+        function renderizarPorArea(areas) {
+            if (!listaPorArea) {
                 return;
             }
 
-            vazioPorMateria.hidden = true;
+            listaPorArea.textContent = '';
 
-            materias.forEach(function (materia) {
-                var item = elemento('button', 'progresso-materia');
+            areas.forEach(function (area) {
+                var item = elemento('button', 'progresso-area');
                 item.type = 'button';
-                item.setAttribute('data-materia-id', materia.id);
+                item.setAttribute('data-area-id', area.id);
                 item.setAttribute(
                     'aria-label',
-                    'Filtrar por ' + materia.nome + ': ' + materia.acertos + ' de '
-                        + materia.total + ' acertos, ' + materia.percentual + '%'
+                    'Filtrar por ' + area.nome + ': ' + area.acertos + ' de '
+                        + area.total + ' acertos, ' + area.percentual + '%'
                 );
-                item.title = 'Filtrar por ' + materia.nome;
+                item.title = 'Filtrar por ' + area.nome;
 
                 var topo = elemento('span', 'progresso-topo');
-                topo.append(elemento('span', 'progresso-nome', materia.nome));
+                topo.append(elemento('span', 'progresso-nome', area.nome));
                 topo.append(elemento(
                     'span',
                     'progresso-contagem',
-                    materia.acertos + '/' + materia.total + ' · ' + materia.percentual + '%'
+                    area.acertos + '/' + area.total + ' · ' + area.percentual + '%'
                 ));
 
                 var barra = document.createElement('progress');
                 barra.className = 'barra-progresso';
-                barra.value = materia.acertos;
-                barra.max = Math.max(1, materia.total);
-                barra.setAttribute('aria-label', materia.nome + ': ' + materia.percentual + '% de acerto');
-                barra.textContent = materia.percentual + '%';
+                barra.value = area.acertos;
+                barra.max = Math.max(1, area.total);
+                barra.setAttribute('aria-label', area.nome + ': ' + area.percentual + '% de acerto');
+                barra.textContent = area.percentual + '%';
 
                 item.append(topo);
                 item.append(barra);
 
-                if (materia.total === 0) {
+                if (area.total === 0) {
                     item.append(elemento('span', 'progresso-vazio', 'sem registros no período'));
                 }
 
-                listaPorMateria.append(item);
+                listaPorArea.append(item);
             });
         }
 
         function renderizarPorAssunto(grupos) {
+            if (!listaPorAssunto) {
+                return;
+            }
+
             var abertos = new Set();
 
             listaPorAssunto.querySelectorAll('details[open]').forEach(function (detalhe) {
-                abertos.add(detalhe.getAttribute('data-materia-id'));
+                abertos.add(detalhe.getAttribute('data-area-id'));
             });
 
             listaPorAssunto.textContent = '';
 
             if (grupos.length === 0) {
-                vazioPorAssunto.hidden = false;
+                if (vazioPorAssunto) {
+                    vazioPorAssunto.hidden = false;
+                }
                 return;
             }
 
-            vazioPorAssunto.hidden = true;
+            if (vazioPorAssunto) {
+                vazioPorAssunto.hidden = true;
+            }
 
             grupos.forEach(function (grupo) {
-                var detalhe = elemento('details', 'card detalhe-materia');
-                detalhe.setAttribute('data-materia-id', grupo.materia_id);
+                var detalhe = elemento('details', 'card detalhe-area');
+                detalhe.setAttribute('data-area-id', grupo.area_id);
 
-                if (abertos.has(String(grupo.materia_id))) {
+                if (abertos.has(String(grupo.area_id))) {
                     detalhe.open = true;
                 }
 
                 var resumo = document.createElement('summary');
-                resumo.append(elemento('span', 'detalhe-nome', grupo.materia));
+                resumo.append(elemento('span', 'detalhe-nome', grupo.area));
                 resumo.append(elemento(
                     'span',
                     'detalhe-resumo',
@@ -721,12 +876,8 @@
                     'Comece registrando a primeira questão para acompanhar seus acertos e erros.'
                 ));
 
-                var link = elemento(
-                    'a',
-                    'btn btn-primary',
-                    dados.tem_materias ? 'Registrar questão' : 'Criar matéria'
-                );
-                link.href = dados.tem_materias ? 'questao.php' : 'materias.php';
+                var link = elemento('a', 'btn btn-primary', 'Registrar questão');
+                link.href = 'questao.php';
                 vazioRegistros.append(link);
             } else {
                 vazioRegistros.append(elemento('h3', null, 'Nenhuma questão neste período.'));
@@ -760,9 +911,13 @@
                 var artigo = elemento('article', 'registro');
                 artigo.setAttribute('data-id', registro.id);
 
-                var celulaMateria = elemento('div', 'registro-celula registro-materia');
-                celulaMateria.append(elemento('span', 'rotulo-celula', 'Matéria'));
-                celulaMateria.append(elemento('span', null, registro.materia));
+                var celulaArea = elemento('div', 'registro-celula registro-area');
+                celulaArea.append(elemento('span', 'rotulo-celula', 'Área'));
+                celulaArea.append(elemento('span', null, registro.area));
+
+                if (registro.edicao) {
+                    celulaArea.append(elemento('span', 'registro-edicao', registro.edicao));
+                }
 
                 var celulaAssunto = elemento('div', 'registro-celula registro-assunto');
                 celulaAssunto.append(elemento('span', 'rotulo-celula', 'Assunto'));
@@ -784,16 +939,25 @@
                 celulaData.append(data);
 
                 var celulaAcao = elemento('div', 'registro-celula registro-acao');
+                var editar = elemento('a', 'btn-link', 'Editar');
+                editar.href = 'questao.php?editar=' + registro.id;
+                editar.setAttribute(
+                    'aria-label',
+                    'Editar a questão ' + registro.assunto + ' de ' + registro.area
+                );
+
                 var botao = elemento('button', 'btn-link btn-perigo btn-excluir', 'Excluir');
                 botao.type = 'button';
                 botao.setAttribute('data-id', registro.id);
                 botao.setAttribute(
                     'aria-label',
-                    'Excluir a questão ' + registro.assunto + ' de ' + registro.materia
+                    'Excluir a questão ' + registro.assunto + ' de ' + registro.area
                 );
+
+                celulaAcao.append(editar);
                 celulaAcao.append(botao);
 
-                artigo.append(celulaMateria);
+                artigo.append(celulaArea);
                 artigo.append(celulaAssunto);
                 artigo.append(celulaResultado);
                 artigo.append(celulaData);
@@ -804,12 +968,11 @@
 
         function renderizar(dados) {
             atualizarEstatisticas(dados.estatisticas);
-            renderizarPorMateria(dados.por_materia, dados.tem_materias);
+            renderizarPorArea(dados.por_area);
             renderizarPorAssunto(dados.por_assunto);
             renderizarRegistros(dados.registros, dados);
 
             app.setAttribute('data-total-geral', String(dados.total_geral));
-            app.setAttribute('data-tem-materias', dados.tem_materias ? '1' : '0');
         }
 
         function carregar(opcoes) {
@@ -872,8 +1035,8 @@
         }
 
         function limparFiltros() {
-            if (filtroMateria) {
-                filtroMateria.value = '0';
+            if (filtroArea) {
+                filtroArea.value = '0';
             }
             if (filtroPeriodo) {
                 filtroPeriodo.value = 'tudo';
@@ -938,7 +1101,7 @@
             var dados = new FormData();
             dados.append('csrf', app.getAttribute('data-csrf'));
             dados.append('id', botao.getAttribute('data-id'));
-            dados.append('materia', filtroMateria ? filtroMateria.value : '0');
+            dados.append('area', filtroArea ? filtroArea.value : '0');
             dados.append('periodo', filtroPeriodo ? filtroPeriodo.value : 'tudo');
             dados.append('ordem', filtroOrdem ? filtroOrdem.value : 'recentes');
 
@@ -989,13 +1152,14 @@
 
     configurarValidacao();
     configurarConfirmacoes();
-    configurarConteudos();
     configurarContador(document.getElementById('nome'), document.getElementById('contador-nome'));
     configurarContador(document.getElementById('assunto'), document.getElementById('contador-assunto'));
     configurarContaDemo();
     configurarSenhaVisivel();
+    configurarBotoesSenha();
     configurarDicaSenha();
+    configurarDicaNovaSenha();
     configurarQuestao();
-    configurarAtalhoConteudos();
+    configurarRedacao();
     configurarDashboard();
 })();
