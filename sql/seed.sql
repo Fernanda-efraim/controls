@@ -1,6 +1,13 @@
-USE enemflow;
+USE controle;
 
 SET NAMES utf8mb4;
+
+-- Usuário padrão: admin@controle.com.br / Contr013
+INSERT INTO usuarios (nome, email, senha_hash)
+VALUES ('Administrador', 'admin@controle.com.br', '$2y$12$z.ti8eoslM9duIBtjBNF6.8R3DT6lhXfl7HtF667I0Nl0F/qqTSHW')
+ON DUPLICATE KEY UPDATE
+    nome = VALUES(nome),
+    senha_hash = VALUES(senha_hash);
 
 -- Contas de demonstração: senha 123456 para as duas.
 INSERT INTO usuarios (nome, email, senha_hash)

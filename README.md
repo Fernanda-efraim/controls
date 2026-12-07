@@ -20,18 +20,26 @@ PHP 8 nativo, MySQL/MariaDB (XAMPP), HTML5, CSS3 e JavaScript ES6. Sem framework
 
 - XAMPP com Apache e MySQL/MariaDB iniciados.
 - PHP 8.x.
-- Banco `enemflow` no MySQL local.
+- Banco `controle` no MySQL local.
 
 ## Instalação
 
 1. Coloque o projeto em `C:\xampp\htdocs\controls`.
 2. Copie `includes/config.example.php` para `includes/config.php` e ajuste host, porta, banco, usuário e senha.
 3. Inicie Apache e MySQL no painel do XAMPP.
-4. No phpMyAdmin, importe `sql/schema.sql` (cria o banco e as três tabelas).
-5. Opcional: importe `sql/seed.sql` para criar as contas e os dados de demonstração.
+4. No phpMyAdmin, importe `sql/schema.sql` (cria o banco `controle` e as três tabelas).
+5. Importe `sql/seed.sql` para criar o usuário padrão, as contas de demonstração e os dados.
 6. Acesse `http://localhost/controls/`.
 
 `includes/config.php` contém credenciais locais e não é versionado. Nunca faça commit dele, de logs ou de dumps com dados reais.
+
+## Usuário padrão
+
+Criado ao importar `sql/seed.sql`:
+
+| Conta | Senha |
+|---|---|
+| `admin@controle.com.br` | `Contr013` |
 
 ## Contas de demonstração
 
